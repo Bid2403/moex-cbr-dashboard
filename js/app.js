@@ -313,10 +313,11 @@
 
       const curY = new Date().getFullYear();
       let yearItems = "";
-      for (let y = 2014; y <= curY + 1; y++) {
+      for (let y = 1992; y <= curY + 1; y++) {
         yearItems += '<button type="button"' + (y === year ? ' class="selected"' : '') +
           ' onclick="setCbrCalMonthYear(' + panelOffset + ', ' + month + ', ' + y + ')">' + y + '</button>';
       }
+
 
       const navHtml =
         '<div class="cbr-cal-nav">' +
@@ -889,7 +890,10 @@ showActionToast("Настройки сброшены по умолчанию");
       if (!btn) return;
       const section = btn.closest(".collapsible");
       if (section) section.classList.toggle("collapsed");
-      requestAnimationFrame(syncStickyTop);
+      requestAnimationFrame(() => {
+        syncStickyTop();
+        rebuildFloatingRawHeader();
+      });
     }
 
     /** Функция isAbortError: выполняет соответствующий этап клиентского дашборда.
@@ -2425,6 +2429,7 @@ prog.classList.remove("active");
         ].join("");
         return tag("tr", trCls ? 'class="' + trCls + '"' : "", cells);
       }).join("");
+      requestAnimationFrame(rebuildFloatingRawHeader);
     }
 
     /** Функция renderCbr: выполняет соответствующий этап клиентского дашборда.
@@ -2458,6 +2463,7 @@ prog.classList.remove("active");
         ].join("");
         return tag("tr", trCls ? 'class="' + trCls + '"' : "", cells);
       }).join("");
+      requestAnimationFrame(rebuildFloatingRawHeader);
     }
 
 
@@ -3220,9 +3226,15 @@ function initRawChips() {
 
      * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
 
-    function buildFloatingHeaderHtml() {
-      const bar = document.getElementById("rawFloatingHead");
-      const table = document.getElementById("rawTable");
+      const FLOATING_TABLE_CONFIGS = [
+      { barId: "rawFloatingHead",  wrapId: "rawTableWrap",  tableId: "rawTable",  tabId: "tab-raw",     stickyHeadSelector: "#rawStickyHead" },
+      { barId: "moexFloatingHead", wrapId: "moexTableWrap", tableId: "moexTable", tabId: "tab-summary", stickyHeadSelector: ".section-card.moex > .sec-head" },
+      { barId: "cbrFloatingHead",  wrapId: "cbrTableWrap",  tableId: "cbrTable",  tabId: "tab-summary", stickyHeadSelector: ".section-card.cbr > .sec-head" }
+    ];
+
+    function buildFloatingHeaderFor(cfg) {
+      const bar = document.getElementById(cfg.barId);
+      const table = document.getElementById(cfg.tableId);
       if (!bar || !table) return false;
       const origThs = Array.from(table.querySelectorAll("thead th"));
       if (!origThs.length) return false;
@@ -3231,7 +3243,7 @@ function initRawChips() {
       const firstRect = firstTh ? firstTh.getBoundingClientRect() : null;
       if (!firstRect || firstRect.width === 0) return false;
 
-       const thead = table.querySelector("thead");
+      const thead = table.querySelector("thead");
       const theadH = thead ? Math.round(thead.getBoundingClientRect().height) : 0;
       const colWidths = origThs.map(th => th.getBoundingClientRect().width);
       const totalW = table.getBoundingClientRect().width;
@@ -3253,22 +3265,17 @@ function initRawChips() {
       return true;
     }
 
-    /** Функция updateFloatingRawHeader: выполняет соответствующий этап клиентского дашборда.
+    function updateFloatingHeaderFor(cfg) {
+      const bar = document.getElementById(cfg.barId);
+      const wrap = document.getElementById(cfg.wrapId);
+      const table = document.getElementById(cfg.tableId);
+      const tab = document.getElementById(cfg.tabId);
+      const stickyHead = document.querySelector(cfg.stickyHeadSelector);
+      const parentCollapsible = table ? table.closest(".collapsible") : null;
 
-     * Параметры: нет. Логика: использует переданные значения и состояние приложения,
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
-
-    function updateFloatingRawHeader() {
-      const bar = document.getElementById("rawFloatingHead");
-      const wrap = document.getElementById("rawTableWrap");
-      const table = document.getElementById("rawTable");
-      const tabRaw = document.getElementById("tab-raw");
-      const rawHead = document.getElementById("rawStickyHead");
-
-      if (!bar || !wrap || !table || !tabRaw || !tabRaw.classList.contains("active") || window.innerWidth <= 700) {
+      if (!bar || !wrap || !table || !tab || !tab.classList.contains("active") ||
+          (parentCollapsible && parentCollapsible.classList.contains("collapsed")) ||
+          window.innerWidth <= 700) {
         if (bar) bar.classList.remove("visible");
         return;
       }
@@ -3279,8 +3286,8 @@ function initRawChips() {
         return;
       }
 
-      const stickyBottom = rawHead
-        ? Math.floor(rawHead.getBoundingClientRect().bottom) + 10
+      const stickyBottom = stickyHead
+        ? Math.floor(stickyHead.getBoundingClientRect().bottom) + 10
         : 210;
 
       const theadRect = thead.getBoundingClientRect();
@@ -3293,7 +3300,7 @@ function initRawChips() {
       }
 
       if (bar.dataset.ready !== "1") {
-        if (!buildFloatingHeaderHtml()) return;
+        if (!buildFloatingHeaderFor(cfg)) return;
       }
 
       bar.style.zIndex = "75";
@@ -3308,27 +3315,28 @@ function initRawChips() {
       }
     }
 
-    /** Функция rebuildFloatingRawHeader: выполняет соответствующий этап клиентского дашборда.
-
-     * Параметры: нет. Логика: использует переданные значения и состояние приложения,
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
+    function updateFloatingRawHeader() {
+      FLOATING_TABLE_CONFIGS.forEach(updateFloatingHeaderFor);
+    }
 
     function rebuildFloatingRawHeader() {
-      const bar = document.getElementById("rawFloatingHead");
-      if (bar) bar.dataset.ready = "0";
-buildFloatingHeaderHtml();
-updateFloatingRawHeader();
-}
-window.addEventListener("scroll", updateFloatingRawHeader, { passive: true });
-window.addEventListener("resize", () => {
-syncStickyTop();
-rebuildFloatingRawHeader();
-});
-const rawWrapEl = document.getElementById("rawTableWrap");
-if (rawWrapEl) rawWrapEl.addEventListener("scroll", updateFloatingRawHeader, { passive: true });
+      FLOATING_TABLE_CONFIGS.forEach(cfg => {
+        const bar = document.getElementById(cfg.barId);
+        if (bar) bar.dataset.ready = "0";
+        buildFloatingHeaderFor(cfg);
+        updateFloatingHeaderFor(cfg);
+      });
+    }
+
+    window.addEventListener("scroll", updateFloatingRawHeader, { passive: true });
+    window.addEventListener("resize", () => {
+      syncStickyTop();
+      rebuildFloatingRawHeader();
+    });
+    FLOATING_TABLE_CONFIGS.forEach(cfg => {
+      const wrapEl = document.getElementById(cfg.wrapId);
+      if (wrapEl) wrapEl.addEventListener("scroll", () => updateFloatingHeaderFor(cfg), { passive: true });
+    });
     /** Функция exportRawCSV: выполняет соответствующий этап клиентского дашборда.
      * Параметры: нет. Логика: использует переданные значения и состояние приложения,
      * взаимодействует с DOM/данными согласно назначению функции.
