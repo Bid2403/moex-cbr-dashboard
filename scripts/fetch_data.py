@@ -12,14 +12,14 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import os
 import re
 import sys
 import time
+import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 from zoneinfo import ZoneInfo
 
 import requests
@@ -29,15 +29,41 @@ ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = ROOT / "data" / "market_data.json"
 START_DATE = date(2014, 1, 1)
 MOSCOW = ZoneInfo("Europe/Moscow")
+
 SESSION = requests.Session()
-SESSION.headers.update({"User-Agent": "Mozilla/5.0 (compatible; MarketIndicatorsBot/1.0; +GitHubActions)"})
-TIMEOUT = (15, 60)
-RETRIES = 3
+SESSION.headers.update({
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/xml, text/html, */*",
+})
+
+# Таймауты: (на установку соединения, на чтение ответа)
+PROXY_TIMEOUT = (8, 45)
+DIRECT_TIMEOUT = (6, 30)
+RETRIES = 2
 PAGE_SIZE = 100
-MOEX = "https://iss.moex.com"
-CBR = "https://www.cbr.ru"
+
+MOEX = "https://moex.com"
+CBR = "https://cbr.ru"
 CURRENCIES = {"USD": "R01235", "EUR": "R01239", "GBP": "R01035", "CNY": "R01375", "JPY": "R01820"}
 TICKERS = ("SBER", "AFLT", "DOMRF", "VTBR")
+
+# Резервные прокси-шлюзы из исходного HTML-приложения (обходят блокировку зарубежных IP GitHub Actions)
+GAS_EXEC_URL = "https://google.com"
+WORKER_PROXY_URL = "https://workers.dev"
+
+
+def _build_worker_proxy(target_url: str) -> str:
+    return f"{WORKER_PROXY_URL}?url={urllib.parse.quote(target_url, safe='')}"
+
+
+def _build_gas_proxy(target_url: str) -> str:
+    return f"{GAS_EXEC_URL}?url={urllib.parse.quote(target_url, safe='')}"
+
+
+PROXIES: list[tuple[str, Callable[[str], str]]] = [
+    ("Cloudflare Worker", _build_worker_proxy),
+    ("Google Script", _build_gas_proxy),
+]
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 LOG = logging.getLogger("fetch_data")
@@ -48,32 +74,73 @@ def iso_today() -> date:
     return datetime.now(MOSCOW).date()
 
 
+def _build_full_url(url: str, params: dict | None = None) -> str:
+    """Собирает полный URL с query-параметрами для корректной передачи в прокси."""
+    if not params:
+        return url
+    parsed = urllib.parse.urlsplit(url)
+    existing_q = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+    new_q = [(str(k), str(v)) for k, v in params.items() if v is not None]
+    query_str = urllib.parse.urlencode(existing_q + new_q)
+    return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, query_str, parsed.fragment))
+
+
+def _validate_response_body(full_url: str, text: str) -> None:
+    """Проверяет, что прокси вернул реальные данные API, а не HTML-заглушку с ошибкой."""
+    stripped = text.strip()
+    if not stripped:
+        raise ValueError("Получен пустой ответ от сервера")
+    if "Proxy Error" in stripped or "https://google.com" in stripped:
+        raise ValueError(f"Ответ содержит страницу ошибки прокси: {stripped[:80]}")
+    # HTML ожидается только для страниц /hd_base/ ЦБ РФ
+    if "/hd_base/" not in full_url and stripped.lower().startswith("<!doctype"):
+        raise ValueError(f"Ожидался JSON/XML, но получен HTML: {stripped[:80]}")
+
+
 def request(url: str, *, params: dict | None = None) -> requests.Response:
-    """Выполняет HTTP GET с повторами.
+    """Выполняет HTTP GET через прокси-шлюзы (с fallback на прямой запрос).
 
-    Аргументы: url — адрес официального источника; params — параметры запроса.
-    Результат: успешный Response; при исчерпании попыток выбрасывает исключение.
+    На серверах GitHub Actions (США) прямые запросы к iss.moex.com и cbr.ru
+    часто уходят в таймаут, поэтому для них сначала используются резервные прокси.
     """
-    last_error = None
+    full_url = _build_full_url(url, params)
+    is_ru_finance = ("iss.moex.com" in full_url) or ("cbr.ru" in full_url)
+
+    # Для MOEX через прокси используем http:// (как в исходном HTML-клиенте)
+    proxy_target = re.sub(r"^https://iss\.moex\.com", "http://moex.com", full_url, flags=re.IGNORECASE)
+
+    routes: list[tuple[str, str, tuple[int, int]]] = []
+    if is_ru_finance:
+        for proxy_name, builder in PROXIES:
+            routes.append((proxy_name, builder(proxy_target), PROXY_TIMEOUT))
+        routes.append(("Direct", full_url, DIRECT_TIMEOUT))
+    else:
+        routes.append(("Direct", full_url, DIRECT_TIMEOUT))
+        for proxy_name, builder in PROXIES:
+            routes.append((proxy_name, builder(full_url), PROXY_TIMEOUT))
+
+    last_error: Exception | None = None
     for attempt in range(1, RETRIES + 1):
-        try:
-            response = SESSION.get(url, params=params, timeout=TIMEOUT)
-            response.raise_for_status()
-            return response
-        except requests.RequestException as exc:
-            last_error = exc
-            LOG.warning("Запрос %s: попытка %s/%s: %s", url, attempt, RETRIES, exc)
-            if attempt < RETRIES:
-                time.sleep(attempt * 2)
+        for route_name, target_url, timeout in routes:
+            try:
+                response = SESSION.get(target_url, timeout=timeout)
+                response.raise_for_status()
+                # Проверяем текст с учётом кодировки ЦБ РФ (windows-1251 для /scripts/XML_*)
+                if "/scripts/XML_" in full_url:
+                    decoded = response.content.decode("windows-1251", errors="replace")
+                else:
+                    decoded = response.text
+                _validate_response_body(full_url, decoded)
+                return response
+            except Exception as exc:
+                last_error = exc
+                LOG.warning("Запрос %s [%s, попытка %s/%s]: %s", url, route_name, attempt, RETRIES, exc)
+        if attempt < RETRIES:
+            time.sleep(attempt * 2)
+
     raise RuntimeError(f"Не удалось получить {url}: {last_error}")
-
-
 def parse_xml_records(xml_text: str, record_tag: str = "Record") -> list[dict[str, Any]]:
-    """Разбирает XML в список словарей, сохраняя исходные имена атрибутов и тегов.
-
-    Аргументы: xml_text — тело XML; record_tag — предпочтительный тег записи.
-    Результат: список словарей исходных полей; вложенные теги также сохраняются.
-    """
+    """Разбирает XML в список словарей, сохраняя исходные имена атрибутов и тегов."""
     root = ET.fromstring(xml_text.lstrip("\ufeff"))
     nodes = root.findall(f".//{record_tag}")
     if not nodes:
@@ -90,11 +157,7 @@ def parse_xml_records(xml_text: str, record_tag: str = "Record") -> list[dict[st
 
 
 def moex_history(path: str, start: date, end: date, *, board: str | None = None) -> list[dict[str, Any]]:
-    """Загружает все страницы MOEX ISS history и возвращает полные торговые строки.
-
-    Аргументы: path — endpoint securities; start/end — границы периода; board — режим.
-    Результат: список словарей по всем полям из columns/data без потери атрибутов.
-    """
+    """Загружает все страницы MOEX ISS history и возвращает полные торговые строки."""
     rows: list[dict[str, Any]] = []
     offset = 0
     while True:
@@ -103,7 +166,6 @@ def moex_history(path: str, start: date, end: date, *, board: str | None = None)
             "start": offset, "limit": PAGE_SIZE, "iss.meta": "off", "iss.only": "history",
         }
         if board:
-            # Режим TQBR задаётся явно; ответ history содержит все поля ISS.
             params["boardid"] = board
         payload = request(f"{MOEX}{path}", params=params).json()
         block = payload.get("history", {})
@@ -118,11 +180,7 @@ def moex_history(path: str, start: date, end: date, *, board: str | None = None)
 
 
 def collect_moex(start: date, end: date) -> dict[str, Any]:
-    """Собирает акции TQBR и индекс RUSFARCN1W с полной пагинацией ISS.
-
-    Аргументы: start/end — запрашиваемый интервал. Результат: исходные массивы
-    stocks и rusfarcn1w, каждый элемент содержит полный словарь MOEX ISS.
-    """
+    """Собирает акции TQBR и индекс RUSFARCN1W с полной пагинацией ISS."""
     stocks: dict[str, list[dict[str, Any]]] = {}
     for ticker in TICKERS:
         path = f"/iss/history/engines/stock/markets/shares/boards/TQBR/securities/{ticker}.json"
@@ -135,10 +193,7 @@ def collect_moex(start: date, end: date) -> dict[str, Any]:
 
 
 def collect_currencies(start: date, end: date) -> dict[str, list[dict[str, Any]]]:
-    """Получает XML_dynamic.asp для пяти валют с исходными Date/Nominal/Value/VunitRate.
-
-    Аргументы: start/end — даты ЦБ. Результат: словарь ISO-кода валюты и сырых строк.
-    """
+    """Получает XML_dynamic.asp для пяти валют с исходными Date/Nominal/Value/VunitRate."""
     result = {}
     for code, valute_id in CURRENCIES.items():
         xml = request(f"{CBR}/scripts/XML_dynamic.asp", params={
@@ -151,24 +206,16 @@ def collect_currencies(start: date, end: date) -> dict[str, list[dict[str, Any]]
 
 
 def collect_gold(start: date, end: date) -> list[dict[str, Any]]:
-    """Получает записи золота XML_metall.asp Code=1, сохраняя исходные поля.
-
-    Аргументы: start/end — интервал; результат — массив Date/Code/Buy/Sell и прочих полей.
-    """
+    """Получает записи золота XML_metall.asp Code=1, сохраняя исходные поля."""
     xml = request(f"{CBR}/scripts/XML_metall.asp", params={
         "date_req1": start.strftime("%d/%m/%Y"), "date_req2": end.strftime("%d/%m/%Y"), "code": "1",
     }).content.decode("windows-1251", errors="replace")
     records = parse_xml_records(xml)
-    # Некоторые варианты endpoint возвращают Code как атрибут, другие — как тег.
     return [r for r in records if str(r.get("Code", "1")) == "1"]
 
 
 def table_rows(url: str, start: date, end: date) -> tuple[list[dict[str, Any]], str]:
-    """Извлекает строки таблиц HTML ЦБ, сохраняя заголовки колонок как имена полей.
-
-    Аргументы: url — страница динамики; start/end — параметры фильтра.
-    Результат: (список словарей, HTML исходного URL). При отсутствии таблиц вернёт [].
-    """
+    """Извлекает строки таблиц HTML ЦБ, сохраняя заголовки колонок как имена полей."""
     html = request(url, params={
         "UniDbQuery.Posted": "True", "UniDbQuery.From": start.strftime("%d.%m.%Y"),
         "UniDbQuery.To": end.strftime("%d.%m.%Y"),
@@ -189,16 +236,10 @@ def table_rows(url: str, start: date, end: date) -> tuple[list[dict[str, Any]], 
 
 
 def collect_ruonia(start: date, end: date) -> list[dict[str, Any]]:
-    """Получает все девять колонок RUONIA; при недоступности HTML использует XML.
-
-    Аргументы: start/end — интервал. Результат: исходные строки таблицы либо XML-теги.
-    """
+    """Получает все девять колонок RUONIA; при недоступности HTML использует XML."""
     try:
         rows, _ = table_rows(f"{CBR}/hd_base/ruonia/dynamics/", start, end)
         if rows:
-            # Оставляем исходные заголовки таблицы и дополнительно сохраняем
-            # девять атрибутов в тех именах, которые использует исходный дашборд.
-            # Это не замена исходных полей: ни один полученный ключ не удаляется.
             aliases = ("ruoniaDate", "ruoniaRate", "ruoniaVolume", "ruoniaTrades",
                        "ruoniaMin", "ruoniaMax", "ruoniaP25", "ruoniaP75", "ruoniaPubDate")
             for row in rows:
@@ -215,15 +256,10 @@ def collect_ruonia(start: date, end: date) -> list[dict[str, Any]]:
 
 
 def collect_key_rate(start: date, end: date) -> list[dict[str, Any]]:
-    """Получает историю ключевой ставки из HTML, с резервом XML_key_rate.asp.
-
-    Аргументы: start/end — интервал. Результат: оригинальные атрибуты/поля записей.
-    """
+    """Получает историю ключевой ставки из HTML, с резервом XML_key_rate.asp."""
     try:
         rows, _ = table_rows(f"{CBR}/hd_base/KeyRate/", start, end)
         if rows:
-            # Сохраняем все заголовки исходной таблицы и добавляем aliases,
-            # совместимые с форматом XML_key_rate.asp и клиентским расчётом.
             for row in rows:
                 values = list(row.values())
                 if len(values) >= 2:
@@ -240,20 +276,15 @@ def collect_key_rate(start: date, end: date) -> list[dict[str, Any]]:
 
 
 def collect_calendar(years: Iterable[int]) -> dict[str, list[str]]:
-    """Получает календарь нерабочих дней isdayoff.ru для каждого указанного года.
-
-    Аргументы: years — годы. Результат: {год: [YYYY-MM-DD, ...]} только выходные/праздники.
-    """
+    """Получает календарь нерабочих дней isdayoff.ru для каждого указанного года."""
     result = {}
     for year in years:
-        body = request(f"https://isdayoff.ru/api/getdata", params={"year": year, "country": "ru", "pre": "0"}).text.strip()
+        body = request("https://isdayoff.ru", params={"year": year, "country": "ru", "pre": "0"}).text.strip()
         if not re.fullmatch(r"[0123]+", body):
             raise ValueError(f"Неожиданный формат календаря isdayoff.ru за {year}: {body[:40]}")
         first = date(year, 1, 1)
         result[str(year)] = [(first + timedelta(days=i)).isoformat() for i, flag in enumerate(body) if flag == "1"]
     return result
-
-
 def date_key(row: dict[str, Any], candidates: tuple[str, ...]) -> str:
     """Возвращает строковый ключ даты из одного из возможных исходных полей записи."""
     for key in candidates:
@@ -268,27 +299,18 @@ def date_key(row: dict[str, Any], candidates: tuple[str, ...]) -> str:
 
 
 def merge_rows(old: list[dict[str, Any]], new: list[dict[str, Any]], date_fields: tuple[str, ...]) -> list[dict[str, Any]]:
-    """Сливает историю по дате: новые значения заменяют запись той же даты целиком.
-
-    Аргументы: old/new — списки исходных строк; date_fields — варианты поля даты.
-    Результат: отсортированный список без дублей дат. Исходные поля не нормализуются.
-    """
+    """Сливает историю по дате: новые значения заменяют запись той же даты целиком."""
     merged = {}
     for row in old + new:
         key = date_key(row, date_fields)
         if not key:
-            # Для строк без даты сохраняем уникальность по стабильному JSON-хешу.
             key = "raw:" + hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         merged[key] = row
     return [merged[k] for k in sorted(merged)]
 
 
 def merge_branch(old_branch: dict[str, Any], new_data: dict[str, Any], source: str) -> dict[str, Any]:
-    """Сливает обновлённые данные одного источника с прежней веткой JSON.
-
-    Аргументы: old_branch — предыдущий объект источника; new_data — свежие массивы.
-    Результат: новая ветка с сохранённой историей и статусом ok.
-    """
+    """Сливает обновлённые данные одного источника с прежней веткой JSON."""
     data = dict(old_branch.get("data") or {})
     if source == "moex":
         old_stocks = data.get("stocks", {})
@@ -338,7 +360,6 @@ def load_database() -> dict[str, Any]:
             raise ValueError("Некорректная структура JSON")
         return obj
     except Exception as exc:
-        # Повреждённую базу не перезаписываем пустым объектом: ошибка фатальная.
         raise RuntimeError(f"Существующая база повреждена, отказ от перезаписи: {exc}") from exc
 
 
@@ -349,11 +370,9 @@ def source_is_empty(branch: dict[str, Any] | None) -> bool:
 
 def collect_source(name: str, start: date, end: date, years: list[int]) -> dict[str, Any]:
     """Вызывает сборщик источника и возвращает его необработанные данные."""
-    if name == "moex": return collect_moex(start, end)
+    if name == "moex":
+        return collect_moex(start, end)
     if name == "cbr":
-        # Подисточники ЦБ опрашиваются независимо: отказ RUONIA не мешает
-        # обновить валюты/золото/ключевую ставку, а прежние данные отказавшей ветки
-        # остаются в базе. Статус каждого endpoint записывается отдельно.
         data: dict[str, Any] = {}
         component_status: dict[str, Any] = {}
         collectors = {
@@ -373,18 +392,13 @@ def collect_source(name: str, start: date, end: date, years: list[int]) -> dict[
             raise RuntimeError("Все подисточники ЦБ РФ завершились ошибкой")
         data["_component_status"] = component_status
         return data
-    if name == "calendar": return {"years": collect_calendar(years)}
+    if name == "calendar":
+        return {"years": collect_calendar(years)}
     raise KeyError(name)
 
 
 def main() -> int:
-    """Оркестрирует первичную/инкрементальную загрузку, безопасное слияние и запись.
-
-    Первый запуск или пустая ветка: 2014-01-01 — сегодня + 7 дней.
-    Повторный запуск: последние 60 дней — сегодня + 7 дней. Если содержимое данных
-    не изменилось, файл не перезаписывается, поэтому GitHub Actions не создаёт коммит.
-    Ошибка отдельного источника сохраняет старую data-ветку и фиксирует error/status.
-    """
+    """Оркестрирует первичную/инкрементальную загрузку, безопасное слияние и запись."""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     old = load_database()
     today = iso_today()
@@ -398,8 +412,6 @@ def main() -> int:
         old_branch = sources.get(name) or {}
         full = source_is_empty(old_branch)
         start = START_DATE if full else max(START_DATE, today - timedelta(days=60))
-        # Для производственного календаря всегда обновляем текущий и следующий год;
-        # при первичной загрузке добавляем все годы начиная с 2014-го.
         source_years = years if full else sorted({today.year, end.year})
         LOG.info("Источник %s: %s загрузка, %s — %s", name, "полная" if full else "инкрементальная", start, end)
         try:
@@ -415,21 +427,17 @@ def main() -> int:
                 any_content_change = True
                 sources[name] = merged_branch
             elif status_changed:
-                # Статусы endpoint обновляются отдельно; last_success не трогаем,
-                # если полезные исходные данные не изменились.
                 sources[name] = {**old_branch, "status": merged_branch.get("status"),
                                  "error": merged_branch.get("error"),
                                  "components": merged_branch.get("components", old_branch.get("components"))}
                 status_change = True
         except Exception as exc:
             LOG.exception("Сбой источника %s", name)
-            # Ветка data остаётся прежней. Обновляется только диагностический статус.
             failed = {**old_branch, "status": "error", "error": str(exc)}
             if failed != old_branch:
                 sources[name] = failed
                 status_change = True
 
-    # Обновляем дату актуализации только при изменении полезной истории.
     if any_content_change:
         updated_at = datetime.now(MOSCOW).isoformat(timespec="seconds")
         result = {"schema_version": 1, "updated_at": updated_at,
