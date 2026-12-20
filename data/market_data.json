@@ -9,7 +9,7 @@
     "moex": {
       "status": "error",
       "last_success": null,
-      "error": "Не удалось получить https://iss.moex.com/iss/history/engines/stock/markets/shares/boards/TQBR/securities/SBER.json: HTTPSConnectionPool(host='iss.moex.com', port=443): Max retries exceeded with url: /iss/history/engines/stock/markets/shares/boards/TQBR/securities/SBER.json?from=2026-10-21&till=2026-12-27&start=0&limit=100&iss.meta=off&iss.only=history&boardid=TQBR (Caused by ConnectTimeoutError(<HTTPSConnection(host='iss.moex.com', port=443) at 0x7f48ec74b9e0>, 'Connection to iss.moex.com timed out. (connect timeout=15)'))",
+      "error": "Не удалось получить https://moex.com/iss/history/engines/stock/markets/shares/boards/TQBR/securities/SBER.json: Ответ содержит страницу ошибки прокси: <!doctype html><html itemscope=\"\" itemtype=\"http://schema.org/WebPage\" lang=\"en\"",
       "data": {
         "stocks": {
           "SBER": [],
@@ -21,9 +21,9 @@
       }
     },
     "cbr": {
-      "status": "ok",
+      "status": "warning",
       "last_success": "2026-12-20T16:23:35+03:00",
-      "error": null,
+      "error": "Один или несколько подисточников ЦБ недоступны; прежняя история сохранена",
       "data": {
         "currencies": {
           "USD": [
@@ -2971,19 +2971,19 @@
           "error": null
         },
         "ruonia": {
-          "status": "ok",
-          "error": null
+          "status": "error",
+          "error": "Не удалось получить https://cbr.ru/scripts/XML_ruonia.asp: Ожидался JSON/XML, но получен HTML: <!DOCTYPE html>\r\n<html>\r\n<head>\r\n    \r\n\r\n<meta http-equiv=\"Content-Type\" content"
         },
         "key_rate": {
-          "status": "ok",
-          "error": null
+          "status": "error",
+          "error": "Не удалось получить https://cbr.ru/scripts/XML_key_rate.asp: Ожидался JSON/XML, но получен HTML: <!DOCTYPE html>\r\n<html>\r\n<head>\r\n    \r\n\r\n<meta http-equiv=\"Content-Type\" content"
         }
       }
     },
     "calendar": {
-      "status": "ok",
+      "status": "error",
       "last_success": "2026-12-20T16:23:36+03:00",
-      "error": null,
+      "error": "Не удалось получить https://isdayoff.ru: Ответ содержит страницу ошибки прокси: <!doctype html><html itemscope=\"\" itemtype=\"http://schema.org/WebPage\" lang=\"en\"",
       "data": {
         "years": {
           "2026": [
