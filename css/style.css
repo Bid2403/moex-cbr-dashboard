@@ -852,6 +852,15 @@
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
       background: var(--card-alt); padding: 10px 12px; border-radius: 16px; border: 1px solid var(--border);
     }
+    .set-row.set-row-col {
+      flex-direction: column; align-items: stretch; gap: 8px;
+    }
+    .set-row.set-row-col .set-select,
+    .set-row.set-row-col .custom-select,
+    .set-row.set-row-col .custom-select-btn {
+      width: 100%;
+    }
+
     .set-label { display: flex; flex-direction: column; gap: 2px; }
     .set-label strong { font-size: 0.84rem; color: var(--text); font-weight: 600; }
     .set-label span { font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
