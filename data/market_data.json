@@ -1,0 +1,51 @@
+{
+  "_comment": "База исходных записей MOEX/ЦБ РФ и производственного календаря. Формируется scripts/fetch_data.py; читается js/app.js в режиме db.",
+  "schema_version": 1,
+  "meta": {
+    "updated_at": null,
+    "timezone": "Europe/Moscow",
+    "description": "Стартовый шаблон. Заполнится после первого запуска GitHub Actions."
+  },
+  "sources": {
+    "moex": {
+      "status": "pending",
+      "last_success": null,
+      "error": null,
+      "data": {
+        "stocks": {
+          "SBER": [],
+          "AFLT": [],
+          "DOMRF": [],
+          "VTBR": []
+        },
+        "rusfarcn1w": []
+      }
+    },
+    "cbr": {
+      "status": "pending",
+      "last_success": null,
+      "error": null,
+      "data": {
+        "currencies": {
+          "USD": [],
+          "EUR": [],
+          "GBP": [],
+          "CNY": [],
+          "JPY": []
+        },
+        "gold": [],
+        "ruonia": [],
+        "key_rate": []
+      }
+    },
+    "calendar": {
+      "status": "pending",
+      "last_success": null,
+      "error": null,
+      "data": {
+        "years": {}
+      }
+    }
+  },
+  "updated_at": null
+}

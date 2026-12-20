@@ -1,0 +1,547 @@
+<!--
+Назначение: точка входа GitHub Pages. Содержит только HTML-разметку.
+Связи: css/style.css оформляет интерфейс; js/app.js управляет данными и интерфейсом;
+data/market_data.json используется клиентом в режиме db.
+Все пути относительные, поэтому проект работает и в GitHub Pages project pages.
+-->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сводка рыночных индикаторов MOEX и ЦБ РФ</title>
+  
+    <link rel="stylesheet" href="css/style.css" />
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+
+  <!-- Основной контейнер приложения -->
+  <div class="container">
+    <!-- Шапка: выбор периода, пресеты, загрузка, CSV и вкладки -->
+    <div class="sticky-shell" id="appHeader">
+      <div class="header-top">
+        <div>
+          <h1>
+            Сводка рыночных индикаторов
+            <span class="info-wrap" tabindex="0">
+              <span class="info-icon">i</span>
+              <span class="info-tooltip">Автоматический производственный календарь РФ на любой год. Совместимо с VPN (MOEX и ЦБ РФ через резервные прокси).</span>
+            </span>
+          </h1>
+          <p class="sub" id="subtitle">Автоматическая загрузка рыночных индикаторов…</p>
+        </div>
+        <div class="controls">
+          <div class="preset-group" id="periodPresets">
+            <button type="button" class="preset-btn" data-preset="today" data-action-click="applyPeriodPreset('today')">Сегодня</button>
+            <button type="button" class="preset-btn" data-preset="weekSat" data-action-click="applyPeriodPreset('weekSat')">Неделя</button>
+            <button type="button" class="preset-btn active" data-preset="curMonth" data-action-click="applyPeriodPreset('curMonth')">Месяц</button>
+            <button type="button" class="preset-btn" data-preset="ytd" data-action-click="applyPeriodPreset('ytd')">Год (YTD)</button>
+          </div>
+
+          <div class="date-range-wrap" id="cbrRangeWrap">
+            <input type="hidden" id="dateFrom" />
+            <input type="hidden" id="dateTo" />
+            <div class="date-range-box" data-action-click="toggleCbrCalendar(event)" title="Нажмите, чтобы выбрать период в календаре">
+              <span class="date-range-text" id="dateRangeDisplay">01.11.2026 - 30.11.2026</span>
+              <span class="cal-trigger-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+            </div>
+            <div class="cbr-cal-popover" id="cbrCalPopover" data-action-click="event.stopPropagation()">
+              <div class="cbr-cal-panels" id="cbrCalPanels"></div>
+              <div class="cbr-cal-foot">
+                <span class="cbr-cal-hint" id="cbrCalHint">Выберите начальную и конечную дату</span>
+                <button type="button" class="cbr-cal-apply" data-action-click="applyCbrCalendarRange()">Применить</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="primary" id="btnAll" data-action-click="loadAll(this)">Загрузить всё</button>
+
+          <div class="dropdown" id="csvDropdown">
+            <button class="btn-csv-outline" data-action-click="toggleDropdown(event)">↓ Скачать CSV ▾</button>
+            <div class="dropdown-menu">
+              <button data-action-click="closeDropdowns(); exportLastDealCSV()">Сводка за выбранную дату</button>
+              <button data-action-click="closeDropdowns(); exportCombinedCSV()">Все данные за период</button>
+              <button data-action-click="closeDropdowns(); exportMoexCSV()">Только Московская биржа</button>
+              <button data-action-click="closeDropdowns(); exportCbrCSV()">Только Банк России</button>
+            </div>
+          </div>
+          <button type="button" class="icon-btn" data-action-click="openSettingsDrawer()" title="Настройки интерфейса" aria-label="Настройки">⚙</button>
+        </div>
+        <div class="top-progress-track"><div class="top-progress" id="topProgress"></div></div>
+      </div>
+
+      <nav class="header-tabs">
+        <button class="tab-btn active" id="tabBtn-summary" data-action-click="switchTab('summary')">1. Итоговая статистика</button>
+        <button class="tab-btn" id="tabBtn-raw" data-action-click="switchTab('raw')">2. Полученные данные</button>
+      </nav>
+    </div>
+    <!-- Вкладка 1: итоговая статистика, карточки и таблицы MOEX / ЦБ РФ -->
+    <div id="tab-summary" class="tab-panel active">
+      <section class="section-card summary">
+        <div class="sec-head">
+          <h2><span class="badge badge-summary">Итоги</span> Сводная информация</h2>
+          <div class="sec-actions">
+            <div class="period">
+              <button type="button" class="date-step-btn" id="btnPrevSummaryDate" data-action-click="stepSummaryDate(-1)" title="Предыдущий день (←)" disabled>‹</button>
+              <label><span class="sum-date-label-text">За: </span><input type="date" id="summaryDate" data-action-change="onSummaryDateChange()" /></label>
+              <button type="button" class="date-step-btn" id="btnNextSummaryDate" data-action-click="stepSummaryDate(1)" title="Следующий день (→)" disabled>›</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-group">
+          <div class="group-title"><span class="group-dot rates"></span>Ставки</div>
+          <div class="tiles-grid tiles-3" id="tilesRates"></div>
+        </div>
+        <div class="summary-group">
+          <div class="group-title"><span class="group-dot cur"></span>Валюты и драгметаллы</div>
+          <div class="tiles-grid tiles-6" id="tilesCurrencies"></div>
+        </div>
+        <div class="summary-group">
+          <div class="group-title"><span class="group-dot stock"></span>Акции</div>
+          <div class="tiles-grid tiles-4" id="tilesStocks"></div>
+        </div>
+
+      </section>
+
+      <section class="section-card moex collapsible collapsed">
+        <div class="sec-head">
+          <h2>
+            <button class="accordion-chevron" data-action-click="toggleAccordion(this, event)" aria-label="Свернуть/развернуть">▾</button>
+            <span class="badge badge-moex">MOEX</span> Московская биржа
+            <span class="status-pill" id="moexBadge">Ожидание</span>
+          </h2>
+          <div class="sec-actions">
+            <button class="secondary hide-when-collapsed" id="sortMoexBtn" data-action-click="toggleSortMoex(this)">Дата: ↑</button>
+            <button class="primary" id="btnSecMoex" data-action-click="loadMoex(this)">Загрузить</button>
+          </div>
+        </div>
+        <div class="sec-progress" id="moexProg"><div class="sec-progress-bar"></div></div>
+        <div class="collapsible-body">
+          <div class="collapsible-inner">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-action-click="toggleSortMoex(document.getElementById('sortMoexBtn'))">Дата ↕</th>
+                    <th>SBER<span class="th-sub">Сбербанк</span></th>
+                    <th>AFLT<span class="th-sub">Аэрофлот</span></th>
+                    <th>DOMRF<span class="th-sub">ДОМ.РФ</span></th>
+                    <th>VTBR<span class="th-sub">ВТБ</span></th>
+                    <th>RUSFARCN1W<span class="th-sub">Юань 1 нед.</span></th>
+                  </tr>
+                </thead>
+                <tbody id="moexBody">
+                  <tr><td colspan="6" class="empty-msg">Нажмите &laquo;Загрузить всё&raquo; или &laquo;Загрузить&raquo; для получения котировок MOEX</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+
+      </section>
+      <section class="section-card cbr collapsible collapsed">
+        <div class="sec-head">
+          <h2>
+            <button class="accordion-chevron" data-action-click="toggleAccordion(this, event)" aria-label="Свернуть/развернуть">▾</button>
+            <span class="badge badge-cbr">ЦБ РФ</span> Банк России
+            <span class="status-pill" id="cbrBadge">Ожидание</span>
+          </h2>
+          <div class="sec-actions">
+            <button class="secondary hide-when-collapsed" id="sortCbrBtn" data-action-click="toggleSortCbr(this)">Дата: ↑</button>
+            <button class="primary" id="btnSecCbr" data-action-click="loadCbr(this)">Загрузить</button>
+          </div>
+        </div>
+        <div class="sec-progress" id="cbrProg"><div class="sec-progress-bar"></div></div>
+         <div class="collapsible-body">
+          <div class="collapsible-inner">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-action-click="toggleSortCbr(document.getElementById('sortCbrBtn'))">Дата ↕</th>
+                    <th>Ключ. ставка<span class="th-sub">ЦБ РФ, %</span></th>
+                    <th>RUONIA<span class="th-sub">ЦБ РФ, %</span></th>
+                    <th>Доллар США<span class="th-sub">USD-840</span></th>
+                    <th>Евро<span class="th-sub">EUR-978</span></th>
+                    <th>Фунт стерл.<span class="th-sub">GBP-826</span></th>
+                    <th>Кит. юань<span class="th-sub">CNY-156</span></th>
+                    <th>Япон. иена<span class="th-sub">JPY-392</span></th>
+                    <th>Золото<span class="th-sub">AU-A98</span></th>
+                  </tr>
+                </thead>
+                <tbody id="cbrBody">
+                  <tr><td colspan="9" class="empty-msg">Нажмите &laquo;Загрузить всё&raquo; или &laquo;Загрузить&raquo; для получения данных ЦБ РФ</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- Вкладка 2: Инспектор исходных данных (динамический rawStore) -->
+    <div id="tab-raw" class="tab-panel">
+      <section class="section-card raw">
+                <div class="raw-sticky-head" id="rawStickyHead">
+          <div class="raw-sticky-top">
+            <h2><span class="badge badge-raw">Инспектор</span> Полученные данные по инструментам <span class="status-pill" id="rawBadge">Ключевая ставка</span></h2>
+
+            <div class="raw-filters">
+              <label class="toggle-switch" title="Скрывать строки без публикаций/торгов и без изменений действующего значения">
+                <input type="checkbox" id="rawOnlyActiveDays" data-action-change="renderRawTab(true)" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                <span>Скрывать пустые даты</span>
+              </label>
+              <button class="secondary" data-action-click="markClicked(this); exportRawCSV()">CSV показателя</button>
+            </div>
+          </div>
+
+          <div class="raw-chips-row">
+            <div class="filter-select-wrap">
+              <label>Категория:</label>
+              <div class="custom-select left-align" id="ddRawGroup">
+                <button type="button" class="custom-select-btn" data-action-click="toggleCustomSelect(event)">
+                  <span id="ddRawGroupLabel">Ставки</span> <span>▾</span>
+                </button>
+                <div class="custom-select-menu" id="ddRawGroupMenu"></div>
+              </div>
+            </div>
+            <div id="rawChipsBar" class="inline-flex-wrap"></div>
+          </div>
+        </div>
+
+
+        <div class="floating-thead-bar" id="rawFloatingHead"></div>
+
+        <div class="table-wrap" id="rawTableWrap">
+          <table class="raw-table" id="rawTable">
+            <thead id="rawThead">
+              <tr><th>Календарная дата</th><th>Информация</th></tr>
+            </thead>
+            <tbody id="rawBody">
+              <tr><td colspan="2" class="empty-msg">Сначала загрузите данные кнопкой &laquo;Загрузить всё&raquo;...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="diag-box" id="rawDiag"><strong>Справка:</strong> выберите любой показатель выше, чтобы просмотреть календарную дату, дату торгов или расчёта, дату вступления в силу и все дополнительные параметры.</div>
+      </section>
+    </div>
+    <!-- Аккордеон «Информация»: официальные ссылки и методология -->
+    <section class="section-card collapsible collapsed">
+      <div class="sec-head no-bottom-border" data-action-click="toggleAccordion(this.querySelector('.accordion-chevron'), event)">
+        <h2 class="cursor-pointer">
+          <button class="accordion-chevron" type="button" data-action-click="toggleAccordion(this, event)" aria-label="Свернуть/развернуть">▾</button>
+          Информация
+        </h2>
+      </div>
+      <div class="collapsible-body">
+        <div class="collapsible-inner source-links-spaced">
+          <div class="source-groups-grid">
+            <div class="source-group-card grp-rates">
+              <div class="source-group-title">Ставки</div>
+              <div class="source-links-list">
+                <a class="source-link-btn" id="srcLinkKeyRate" href="https://www.cbr.ru/hd_base/KeyRate/" target="_blank" rel="noopener noreferrer">
+                  <span class="source-link-left"><span class="source-link-tag cbr">ЦБ РФ</span><span class="source-link-name">Ключевая ставка</span></span>
+                  <span class="source-link-arrow">↗</span>
+                </a>
+                <a class="source-link-btn" id="srcLinkRuonia" href="https://www.cbr.ru/hd_base/ruonia/dynamics/" target="_blank" rel="noopener noreferrer">
+                  <span class="source-link-left"><span class="source-link-tag cbr">ЦБ РФ</span><span class="source-link-name">Ставка RUONIA</span></span>
+                  <span class="source-link-arrow">↗</span>
+                </a>
+                <a class="source-link-btn" id="srcLinkRusfar" href="https://www.moex.com/ru/index/RUSFARCN1W/archive" target="_blank" rel="noopener noreferrer">
+                  <span class="source-link-left"><span class="source-link-tag">MOEX</span><span class="source-link-name">Индекс RUSFARCN1W</span></span>
+                  <span class="source-link-arrow">↗</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="source-group-card grp-cur">
+              <div class="source-group-title">Валюты и золото</div>
+              <div class="source-links-list">
+                <a class="source-link-btn" id="srcLinkCurrency" href="https://www.cbr.ru/currency_base/daily/" target="_blank" rel="noopener noreferrer">
+                  <span class="source-link-left"><span class="source-link-tag cbr">ЦБ РФ</span><span class="source-link-name">Курсы валют</span></span>
+                  <span class="source-link-arrow">↗</span>
+                </a>
+                <a class="source-link-btn" id="srcLinkGold" href="https://www.cbr.ru/hd_base/metall/metall_base_new/" target="_blank" rel="noopener noreferrer">
+                  <span class="source-link-left"><span class="source-link-tag cbr">ЦБ РФ</span><span class="source-link-name">Золото (учётные цены)</span></span>
+                  <span class="source-link-arrow">↗</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="source-group-card grp-stock">
+              <div class="source-group-title">Акции (MOEX TQBR)</div>
+              <div class="source-links-list grid-2col">
+                <a class="source-link-btn" id="srcLinkSBER" href="https://moex.com" target="_blank" rel="noopener noreferrer">
+                  <span class="source-link-left"><span class="source-link-tag">SBER</span><span class="source-link-name">Сбербанк</span></span>
+                  <span class="source-link-arrow">↗</span>
+                </a>
+                <a class="source-link-btn" id="srcLinkAFLT" href="https://moex.com" target="_blank" rel="noopener noreferrer">
+                  <span class="source-link-left"><span class="source-link-tag">AFLT</span><span class="source-link-name">Аэрофлот</span></span>
+                  <span class="source-link-arrow">↗</span>
+                </a>
+                <a class="source-link-btn" id="srcLinkDOMRF" href="https://moex.com" target="_blank" rel="noopener noreferrer">
+                  <span class="source-link-left"><span class="source-link-tag">DOMRF</span><span class="source-link-name">ДОМ.РФ</span></span>
+                  <span class="source-link-arrow">↗</span>
+                </a>
+                <a class="source-link-btn" id="srcLinkVTBR" href="https://moex.com" target="_blank" rel="noopener noreferrer">
+                  <span class="source-link-left"><span class="source-link-tag">VTBR</span><span class="source-link-name">ВТБ</span></span>
+                  <span class="source-link-arrow">↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="method-list">
+
+
+
+          <div class="method-item">
+            <strong>Общий принцип:</strong> для каждой календарной даты в отчёте отображается значение, которое фактически действовало на этот день. Если в выходной или праздничный день торги не проводились и новых публикаций не было, в таблицу переносится последнее действующее значение. По ещё не наступившим или не опубликованным датам отображается прочерк (&mdash;).
+          </div>
+          <div class="method-item">
+            <strong>Ключевая ставка Банка России:</strong> дата вступления решения в силу сравнивается с календарной датой отчёта. Новая ставка начинает действовать ровно с того дня, на который она установлена регулятором, и сохраняется до следующего изменения.
+          </div>
+          <div class="method-item">
+            <strong>Ставка RUONIA:</strong> Банк России рассчитывает ставку по итогам рабочего дня и публикует её на следующий рабочий день. В отчётность ставка попадает на следующий календарный день после её официальной публикации и действует вплоть до выхода следующей.
+          </div>
+          <div class="method-item">
+            <strong>Индекс RUSFARCN1W (юань на 1 неделю):</strong> дата проведения торгов на бирже сравнивается с календарной датой со сдвигом на один день вперёд. То есть итоги сегодняшних торгов начинают действовать со следующего календарного дня (итоги пятницы отображаются в субботу, воскресенье и понедельник).
+          </div>
+          <div class="method-item">
+            <strong>Курсы валют и учётная цена золота Банка России:</strong> дата, на которую Банк России официально установил курс или учётную цену, сравнивается с календарной датой напрямую — значения попадают в отчёт день в день. Курсы, установленные на субботу, продолжают действовать в воскресенье и понедельник.
+          </div>
+          <div class="method-item">
+            <strong>Акции Московской биржи (Сбербанк, Аэрофлот, ДОМ.РФ, ВТБ):</strong> используется средневзвешенная цена за торговый день. Дата торгов на бирже сравнивается с календарной датой напрямую (день в день). В выходные и неторговые дни сохраняется цена последнего закрытого торгового дня.
+          </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- Аккордеон «Лог»: сетевые запросы и диагностика загрузки -->
+    <section class="section-card collapsible collapsed" id="netLogSection">
+      <div class="sec-head no-bottom-border" data-action-click="toggleAccordion(this.querySelector('.accordion-chevron'), event)">
+        <h2 class="cursor-pointer">
+          <button class="accordion-chevron" type="button" data-action-click="toggleAccordion(this, event)" aria-label="Свернуть/развернуть">▾</button>
+          Журнал сетевых запросов (Лог диагностики)
+          <span class="status-pill" id="netLogBadge">0 записей</span>
+        </h2>
+        <div class="sec-actions" data-action-click="event.stopPropagation()">
+          <button type="button" class="secondary hide-when-collapsed" data-action-click="copyNetLog()">Копировать лог</button>
+          <button type="button" class="secondary hide-when-collapsed" data-action-click="clearNetLog()">Очистить</button>
+        </div>
+      </div>
+      <div class="collapsible-body">
+        <div class="collapsible-inner source-links-spaced">
+          <div class="net-log-box" id="netLogBox">Журнал пуст. Запустите загрузку данных, чтобы увидеть подробный ход запросов...</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+  <button class="scroll-top-btn" id="scrollTopBtn" data-action-click="scrollToTop()" title="Вернуться в начало страницы" aria-label="Вернуться в начало страницы">↑<span class="scroll-top-label"> Наверх</span></button>
+  <!-- Выезжающая панель настроек справа (Drawer) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" data-action-click="closeSettingsDrawer()"></div>
+  <!-- Выезжающая панель настроек приложения -->
+  <aside class="settings-drawer" id="settingsDrawer" aria-label="Настройки">
+    <div class="drawer-head">
+      <h3>⚙ Настройки дашборда</h3>
+      <button type="button" class="icon-btn" data-action-click="closeSettingsDrawer()" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="set-group">
+        <div class="set-group-title">Внешний вид</div>
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Тема оформления</strong>
+            <span>Светлая, тёмная или как в системе</span>
+          </div>
+          <div class="custom-select" id="ddSetTheme">
+            <button type="button" class="custom-select-btn" data-action-click="toggleCustomSelect(event)">
+              <span id="ddSetThemeLabel">Светлая</span> <span>▾</span>
+            </button>
+            <div class="custom-select-menu">
+              <button type="button" data-val="system" data-action-click="selectCustomOption('ddSetTheme', 'theme', 'system', 'Системная')">Системная</button>
+              <button type="button" data-val="light" data-action-click="selectCustomOption('ddSetTheme', 'theme', 'light', 'Светлая')">Светлая</button>
+              <button type="button" data-val="dark" data-action-click="selectCustomOption('ddSetTheme', 'theme', 'dark', 'Тёмная')">Тёмная</button>
+            </div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Компактные таблицы</strong>
+            <span>Уменьшенные отступы строк для большего охвата</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="setCompactTables" data-action-change="updateSetting('compactTables', this.checked)" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Раскрывать таблицы на главной</strong>
+            <span>Открывать секции MOEX и ЦБ РФ по умолчанию</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="setExpandTables" data-action-change="updateSetting('expandTables', this.checked)" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="set-group-title">Карточки сводки</div>
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Мини-графики динамики</strong>
+            <span>Линия изменения показателя за период</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="setShowSparklines" data-action-change="updateSetting('showSparklines', this.checked)" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="set-row" id="rowSparklineFill">
+          <div class="set-label">
+            <strong>Заливка под графиком</strong>
+            <span>Градиент под линией (зависит от графика)</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="setSparklineFill" data-action-change="updateSetting('sparklineFill', this.checked)" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="set-row" id="rowSparklineTooltip">
+          <div class="set-label">
+            <strong>Подсказка на точках графика</strong>
+            <span>Дата и значение при наведении на спарклайн</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="setSparklineTooltip" data-action-change="updateSetting('sparklineTooltip', this.checked)" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Изменение к прошлому дню</strong>
+            <span>Разница в ₽, % или п.п. со стрелками ▲/▼</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="setShowDelta" data-action-change="updateSetting('showDelta', this.checked)" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Текст по центру карточек</strong>
+            <span>Центрировать заголовок, цифру и бейдж</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="setCenterTiles" data-action-change="updateSetting('centerTiles', this.checked)" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Копирование по клику</strong>
+            <span>Копировать значение при нажатии на карточку</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="setClickToCopy" data-action-change="updateSetting('clickToCopy', this.checked)" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+      </div>
+
+
+      <div class="set-group">
+        <div class="set-group-title">Поведение и экспорт</div>
+        <!-- Источник данных: база GitHub Pages либо прямые запросы к официальным API. -->
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Источник загрузки данных</strong>
+            <span>JSON-база GitHub или прямые запросы к MOEX / ЦБ РФ</span>
+          </div>
+          <select class="set-select" id="setDataSourceMode" data-action-change="updateSetting('dataSourceMode', this.value)">
+            <option value="db">Из базы данных (GitHub JSON)</option>
+            <option value="direct">Напрямую из источников</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Период при открытии</strong>
+            <span>Какой интервал выбирать при запуске страницы</span>
+          </div>
+          <div class="custom-select" id="ddSetDefaultPeriod">
+            <button type="button" class="custom-select-btn" data-action-click="toggleCustomSelect(event)">
+              <span id="ddSetDefaultPeriodLabel">Месяц</span> <span>▾</span>
+            </button>
+            <div class="custom-select-menu">
+              <button type="button" data-val="curMonth" data-action-click="selectCustomOption('ddSetDefaultPeriod', 'defaultPeriod', 'curMonth', 'Месяц')">Месяц</button>
+              <button type="button" data-val="weekSat" data-action-click="selectCustomOption('ddSetDefaultPeriod', 'defaultPeriod', 'weekSat', 'Неделя')">Неделя</button>
+              <button type="button" data-val="today" data-action-click="selectCustomOption('ddSetDefaultPeriod', 'defaultPeriod', 'today', 'Сегодня')">Сегодня</button>
+              <button type="button" data-val="last" data-action-click="selectCustomOption('ddSetDefaultPeriod', 'defaultPeriod', 'last', 'Запоминать')">Запоминать</button>
+            </div>
+          </div>
+
+        </div>
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Автозагрузка при старте</strong>
+            <span>Сразу загружать данные при открытии файла</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="setAutoLoad" data-action-change="updateSetting('autoLoad', this.checked)" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Дробный разделитель CSV</strong>
+            <span>Запятая для Excel или точка для 1С / SQL</span>
+          </div>
+          <div class="custom-select" id="ddSetCsvDecimal">
+            <button type="button" class="custom-select-btn" data-action-click="toggleCustomSelect(event)">
+              <span id="ddSetCsvDecimalLabel">Запятая (84,52)</span> <span>▾</span>
+            </button>
+            <div class="custom-select-menu">
+              <button type="button" data-val="," data-action-click="selectCustomOption('ddSetCsvDecimal', 'csvDecimal', ',', 'Запятая (84,52)')">Запятая (84,52)</button>
+              <button type="button" data-val="." data-action-click="selectCustomOption('ddSetCsvDecimal', 'csvDecimal', '.', 'Точка (84.52)')">Точка (84.52)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-label">
+            <strong>Журнал сетевых запросов</strong>
+            <span>Показывать блок диагностики внизу страницы</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="setShowNetLog" data-action-change="updateSetting('showNetLog', this.checked)" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <button type="button" class="secondary" data-action-click="resetSettings()">Сбросить по умолчанию</button>
+      <span class="version-tag">Версия 1.5</span>
+    </div>
+  </aside>
+
+   <!-- Контейнер всплывающих уведомлений (тосты) -->
+   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  
+</body>
+</html>
