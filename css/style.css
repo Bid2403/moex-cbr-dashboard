@@ -320,14 +320,18 @@
     }
 
 
-    /* Вкладки — липкая панель навигации под шапкой (на ПК) и у самого верха (на мобильном) */
+    /* Вкладки — липкая панель навигации без сплошной заливки фона вокруг кнопок */
     .header-tabs {
       position: sticky; top: var(--tabs-top, 82px); z-index: 105;
       display: flex; flex-wrap: wrap; gap: 8px; width: 100%;
-      padding: 8px 4px 10px 4px;
+      padding: 6px 4px 8px 4px;
       margin-bottom: 6px;
-      background: var(--bg);
-      box-shadow: 0 -6px 0 4px var(--bg);
+      background: transparent;
+      pointer-events: none;
+    }
+    .header-tabs .tab-btn {
+      pointer-events: auto;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
     }
 	.tab-btn {
 	  position: relative;
@@ -489,7 +493,7 @@
       margin: -11px -18px 8px -18px;
       padding: 10px 18px;
       border-radius: 20px 20px 0 0;
-      box-shadow: 0 -18px 0 2px var(--bg), 0 4px 12px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
 
     .section-card.collapsible:not(.collapsed) > .sec-head {
@@ -500,7 +504,7 @@
       margin: -18px -22px 10px -22px;
       padding: 12px 22px;
       border-radius: 20px 20px 0 0;
-      box-shadow: 0 -18px 0 2px var(--bg), 0 4px 12px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
     /* Плавающие заголовки для таблиц MOEX и ЦБ РФ используют общий стиль .floating-thead-bar */
 
@@ -908,8 +912,13 @@
 
     html[data-theme="dark"] .toast-card {
       background: #131c31;
-      border-color: #26344d;
+      color: #f8fafc;
+      border-color: #334155;
     }
+    html[data-theme="dark"] .toast-title {
+      color: #f8fafc;
+    }
+
     .toast-ico {
       font-size: 0.85rem; font-weight: 800; line-height: 1;
       color: #fff; background: var(--toast-accent);
@@ -971,9 +980,9 @@
       .header-top p.sub { font-size: 0.72rem; }
       .header-tabs {
         position: sticky; top: 0; z-index: 105;
-        padding: 8px 0 8px 0; gap: 6px; margin-bottom: 8px;
-        background: var(--bg);
-        box-shadow: 0 -8px 0 8px var(--bg), 0 6px 14px -6px rgba(15, 23, 42, 0.14);
+        padding: 8px 0; gap: 6px; margin-bottom: 8px;
+        background: transparent;
+        box-shadow: none;
       }
       .header-tabs .tab-btn { flex: 1; justify-content: center; text-align: center; padding: 6px 8px; font-size: 0.79rem; }
 
@@ -1020,7 +1029,7 @@
         margin: -11px -11px 10px -11px;
         padding: 9px 11px;
         border-radius: 18px 18px 0 0;
-        box-shadow: 0 -10px 0 2px var(--bg), 0 4px 10px rgba(15, 23, 42, 0.06);
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
         flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
       }
 
@@ -1074,8 +1083,9 @@
         margin: -12px -12px 10px -12px;
         padding: 10px 12px;
         border-radius: 18px 18px 0 0;
-        box-shadow: 0 -10px 0 2px var(--bg), 0 4px 10px rgba(15, 23, 42, 0.06);
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
       }
+
       .raw-sticky-head::before,
       .raw-sticky-head::after,
       #tab-summary > .section-card.summary > .sec-head::before,
