@@ -169,27 +169,24 @@
 
      * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
 
+    let calIgnoreNextDocClick = false;
+
     function shiftCbrCalMonth(delta) {
+      calIgnoreNextDocClick = true;
       const d = new Date(calLeftYear, calLeftMonth + delta, 1);
       calLeftYear = d.getFullYear();
       calLeftMonth = d.getMonth();
       renderCbrCalendar();
     }
 
-    /** Функция setCbrCalMonthYear: выполняет соответствующий этап клиентского дашборда.
-
-     * Параметры: panelOffset, newMonth, newYear. Логика: использует переданные значения и состояние приложения,
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
-
     function setCbrCalMonthYear(panelOffset, newMonth, newYear) {
+      calIgnoreNextDocClick = true;
       const base = new Date(newYear, newMonth - panelOffset, 1);
       calLeftYear = base.getFullYear();
       calLeftMonth = base.getMonth();
       renderCbrCalendar();
     }
+
 
     /** Функция applyCbrCalendarRange: выполняет соответствующий этап клиентского дашборда.
 
@@ -268,6 +265,7 @@
      * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
 
     function onCbrCalDayClick(iso) {
+      calIgnoreNextDocClick = true;
       if (!calSelectingEnd || iso < calTempFrom) {
         calTempFrom = iso;
         calTempTo = iso;
@@ -278,6 +276,7 @@
       }
       renderCbrCalendar();
     }
+
 
     /** Функция toggleCalSubSelect: выполняет соответствующий этап клиентского дашборда.
 
@@ -803,6 +802,10 @@ showActionToast("Настройки сброшены по умолчанию");
       document.querySelectorAll(".dropdown.open, .custom-select.open, .date-range-wrap.open").forEach(d => d.classList.remove("open"));
     }
     document.addEventListener("click", (e) => {
+      if (calIgnoreNextDocClick) {
+        calIgnoreNextDocClick = false;
+        return;
+      }
       if (!e.target.closest(".dropdown") && !e.target.closest(".custom-select") && !e.target.closest(".date-range-wrap")) {
         closeDropdowns();
       }
@@ -1917,7 +1920,7 @@ function abortAllLoads() { abortLoad("moex"); abortLoad("cbr"); }
           if (!maxIndexEffectiveDt || eff > maxIndexEffectiveDt) maxIndexEffectiveDt = eff;
         }
 
-        const latestKnownDt = [maxStockTradeDt, maxIndexEffectiveDt].filter(Boolean).sort().pop() || queryTo;
+        const latestKnownDt = [maxStockTradeDt, maxIndexEffectiveDt, queryTo].filter(Boolean).sort().pop() || queryTo;
         const tableEndDt = latestKnownDt > to ? to : latestKnownDt;
 
         const allDays = buildCalendarRange(safeFrom, tableEndDt);
@@ -1932,19 +1935,18 @@ function abortAllLoads() { abortLoad("moex"); abortLoad("cbr"); }
           if (prevDayIndex && prevDayIndex.RUSFARCN1W != null) lastKnown.RUSFARCN1W = prevDayIndex.RUSFARCN1W;
 
           if (dt >= from && dt <= tableEndDt) {
-            const allowStocks = !maxStockTradeDt || dt <= maxStockTradeDt;
-            const allowIndex = !maxIndexEffectiveDt || dt <= maxIndexEffectiveDt;
             series.push({
               date: dt,
               isOffDay: isRuHolidayOrWeekend(dt),
-              SBER: allowStocks ? lastKnown.SBER : null,
-              AFLT: allowStocks ? lastKnown.AFLT : null,
-              DOMRF: allowStocks ? lastKnown.DOMRF : null,
-              VTBR: allowStocks ? lastKnown.VTBR : null,
-              RUSFARCN1W: allowIndex ? lastKnown.RUSFARCN1W : null
+              SBER: lastKnown.SBER,
+              AFLT: lastKnown.AFLT,
+              DOMRF: lastKnown.DOMRF,
+              VTBR: lastKnown.VTBR,
+              RUSFARCN1W: lastKnown.RUSFARCN1W
             });
           }
         }
+
 
         moexRows = series;
         const lastFilled = findLastPublishedItem(moexRows, "SBER") || findLastPublishedItem(moexRows, "RUSFARCN1W");
@@ -2281,7 +2283,8 @@ const nextWorkday = pubIso || nextRecordIso || getNextWorkdayIso(item.rateDate);
 return shiftIsoDays(nextWorkday, 1);
 }).sort();
 const maxRuoniaEffDate = ruoniaEffDates.length ? ruoniaEffDates.at(-1) : null;
-const maxDataDt = [maxCurDate, maxGoldDate, maxRuoniaEffDate].filter(Boolean).sort().pop() || queryTo;
+const todayCap = to > getTodayIso() ? getTodayIso() : to;
+const maxDataDt = [maxCurDate, maxGoldDate, maxRuoniaEffDate, todayCap].filter(Boolean).sort().pop() || todayCap;
 const tableEndDt = maxDataDt > to ? to : maxDataDt;
 const allDays = buildCalendarRange(safeFrom, tableEndDt);
 const ruoniaEffectiveMap = buildRuoniaEffectiveMap(ruoRes.list, allDays);
@@ -2295,23 +2298,21 @@ for (const k of Object.keys(lastCur)) if (dayCur[k] != null) lastCur[k] = dayCur
 }
 if (goldRes.map.has(dt) && goldRes.map.get(dt) != null) lastGold = goldRes.map.get(dt);
 if (dt >= from && dt <= tableEndDt) {
-const allowCur = !maxCurDate || dt <= maxCurDate;
-const allowGold = !maxGoldDate || dt <= maxGoldDate;
-const allowRuonia = !maxRuoniaEffDate || dt <= maxRuoniaEffDate;
 series.push({
 date: dt,
 isOffDay: isRuHolidayOrWeekend(dt),
 keyRate: dynamicKeyRates.length ? keyRateLookup(dt) : null,
-ruonia: allowRuonia ? (ruoniaEffectiveMap.get(dt) ?? null) : null,
-USD: allowCur ? lastCur.USD : null,
-EUR: allowCur ? lastCur.EUR : null,
-GBP: allowCur ? lastCur.GBP : null,
-CNY: allowCur ? lastCur.CNY : null,
-JPY: allowCur ? lastCur.JPY : null,
-gold: allowGold ? lastGold : null
+ruonia: ruoniaEffectiveMap.get(dt) ?? null,
+USD: lastCur.USD,
+EUR: lastCur.EUR,
+GBP: lastCur.GBP,
+CNY: lastCur.CNY,
+JPY: lastCur.JPY,
+gold: lastGold
 });
 }
 }
+
 cbrRows = series;
 renderCbr();
 renderLastDealSummary(true);
@@ -2905,7 +2906,17 @@ showActionToast("Сводка за " + fmtRuDate(nextDt));
  * Параметры: нет. Логика: использует переданные значения и состояние приложения,
  * взаимодействует с DOM/данными согласно назначению функции.
  * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
+function openSummaryDatePicker() {
+  const inp = document.getElementById("summaryDate");
+  if (!inp) return;
+  if (typeof inp.showPicker === "function") {
+    try { inp.showPicker(); return; } catch (e) {}
+  }
+  inp.focus();
+  inp.click();
+}
 function onSummaryDateChange() { renderLastDealSummary(); }
+
     /** Функция getPreferredSummaryDate: выполняет соответствующий этап клиентского дашборда.
      * Параметры: minDt, maxDt. Логика: использует переданные значения и состояние приложения,
      * взаимодействует с DOM/данными согласно назначению функции.
@@ -2944,6 +2955,8 @@ function onSummaryDateChange() { renderLastDealSummary(); }
         }
       }
       const targetDt = (sumInput && sumInput.value) ? sumInput.value : preferredDt;
+      const sumDisp = document.getElementById("summaryDateDisplay");
+      if (sumDisp) sumDisp.textContent = fmtRuDate(targetDt);
       lastDealRow = buildSummaryRow(targetDt);
       renderAllSummaryTiles(lastDealRow);
       updateSummaryStepButtons(targetDt, minDt, maxDt);
