@@ -116,32 +116,75 @@
     const RU_MONTHS_NOM = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
     let calLeftYear = new Date().getFullYear();
     let calLeftMonth = new Date().getMonth();
+    let calRightYear = new Date().getFullYear();
+    let calRightMonth = new Date().getMonth();
     let calTempFrom = null;
     let calTempTo = null;
     let calSelectingEnd = false;
+    let calIgnoreNextDocClick = false;
 
-    /** Функция syncRangeDisplayText: выполняет соответствующий этап клиентского дашборда.
+    /** Парсит дату ДД.ММ.ГГГГ и проверяет её реальное существование в календаре. */
+    function parseStrictRuDate(str) {
+      const m = String(str || "").trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+      if (!m) return null;
+      const dd = Number(m[1]), mm = Number(m[2]), yyyy = Number(m[3]);
+      if (yyyy < 1992 || yyyy > 2100 || mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+      const dt = new Date(yyyy, mm - 1, dd);
+      if (dt.getFullYear() !== yyyy || dt.getMonth() !== mm - 1 || dt.getDate() !== dd) return null;
+      return `${String(yyyy).padStart(4, "0")}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+    }
 
-     * Параметры: нет. Логика: использует переданные значения и состояние приложения,
+    /** Автоформатирование при ручном вводе диапазона дат (ДД.ММ.ГГГГ - ДД.ММ.ГГГГ). */
+    function formatRangeInputMask(raw) {
+      const digits = raw.replace(/\D/g, "").slice(0, 16);
+      const fmtOne = (d) => {
+        if (d.length <= 2) return d;
+        if (d.length <= 4) return d.slice(0, 2) + "." + d.slice(2);
+        return d.slice(0, 2) + "." + d.slice(2, 4) + "." + d.slice(4, 8);
+      };
+      if (digits.length <= 8) return fmtOne(digits);
+      return fmtOne(digits.slice(0, 8)) + " - " + fmtOne(digits.slice(8));
+    }
 
-     * взаимодействует с DOM/данными согласно назначению функции.
+    function commitManualPeriodInput() {
+      const disp = document.getElementById("dateRangeDisplay");
+      const curFrom = document.getElementById("dateFrom")?.value;
+      const curTo = document.getElementById("dateTo")?.value;
+      if (!disp) return;
 
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
+      const raw = disp.value.trim();
+      const matches = raw.match(/\d{2}\.\d{2}\.\d{4}/g) || [];
+      let newFrom = null, newTo = null;
+      if (matches.length === 1) {
+        newFrom = parseStrictRuDate(matches[0]);
+        newTo = newFrom;
+      } else if (matches.length >= 2) {
+        newFrom = parseStrictRuDate(matches[0]);
+        newTo = parseStrictRuDate(matches[1]);
+      }
+
+      if (!newFrom || !newTo) {
+        syncRangeDisplayText();
+        showActionToast("Некорректная дата. Формат: ДД.ММ.ГГГГ - ДД.ММ.ГГГГ", "warn");
+        return;
+      }
+      if (newFrom > newTo) [newFrom, newTo] = [newTo, newFrom];
+      if (newFrom !== curFrom || newTo !== curTo) {
+        document.getElementById("dateFrom").value = newFrom;
+        document.getElementById("dateTo").value = newTo;
+        onPeriodChange();
+        showActionToast("Период: " + fmtRuDate(newFrom) + " — " + fmtRuDate(newTo));
+      } else {
+        syncRangeDisplayText();
+      }
+    }
 
     function syncRangeDisplayText() {
       const f = document.getElementById("dateFrom")?.value;
       const t = document.getElementById("dateTo")?.value;
       const disp = document.getElementById("dateRangeDisplay");
-      if (disp && f && t) disp.textContent = fmtRuDate(f) + " - " + fmtRuDate(t);
+      if (disp && f && t) disp.value = fmtRuDate(f) + " - " + fmtRuDate(t);
     }
-
-    /** Функция toggleCbrCalendar: выполняет соответствующий этап клиентского дашборда.
-
-     * Параметры: e. Логика: использует переданные значения и состояние приложения,
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
 
     function toggleCbrCalendar(e) {
       if (e) e.stopPropagation();
@@ -153,76 +196,61 @@
         calTempFrom = document.getElementById("dateFrom")?.value || getTodayIso();
         calTempTo = document.getElementById("dateTo")?.value || calTempFrom;
         calSelectingEnd = false;
-        const d = new Date(calTempFrom + "T00:00:00");
-        calLeftYear = d.getFullYear();
-        calLeftMonth = d.getMonth();
+        const dFrom = new Date(calTempFrom + "T00:00:00");
+        const dTo = new Date(calTempTo + "T00:00:00");
+        calLeftYear = dFrom.getFullYear();
+        calLeftMonth = dFrom.getMonth();
+        calRightYear = dTo.getFullYear();
+        calRightMonth = dTo.getMonth();
+        if (calLeftYear === calRightYear && calLeftMonth === calRightMonth) {
+          const nextM = new Date(calLeftYear, calLeftMonth + 1, 1);
+          calRightYear = nextM.getFullYear();
+          calRightMonth = nextM.getMonth();
+        }
         renderCbrCalendar();
         wrap.classList.add("open");
       }
     }
 
-    /** Функция shiftCbrCalMonth: выполняет соответствующий этап клиентского дашборда.
-
-     * Параметры: delta. Логика: использует переданные значения и состояние приложения,
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
-
-    let calIgnoreNextDocClick = false;
-
-    function shiftCbrCalMonth(delta) {
+    /** Независимый сдвиг месяца для левой (0) или правой (1) панели календаря. */
+    function shiftCbrCalMonth(panelOffset, delta) {
       calIgnoreNextDocClick = true;
-      const d = new Date(calLeftYear, calLeftMonth + delta, 1);
-      calLeftYear = d.getFullYear();
-      calLeftMonth = d.getMonth();
+      if (panelOffset === 0) {
+        const d = new Date(calLeftYear, calLeftMonth + delta, 1);
+        calLeftYear = d.getFullYear();
+        calLeftMonth = d.getMonth();
+      } else {
+        const d = new Date(calRightYear, calRightMonth + delta, 1);
+        calRightYear = d.getFullYear();
+        calRightMonth = d.getMonth();
+      }
       renderCbrCalendar();
     }
 
+    /** Независимый выбор месяца и года для левой (0) или правой (1) панели. */
     function setCbrCalMonthYear(panelOffset, newMonth, newYear) {
       calIgnoreNextDocClick = true;
-      const base = new Date(newYear, newMonth - panelOffset, 1);
-      calLeftYear = base.getFullYear();
-      calLeftMonth = base.getMonth();
+      if (panelOffset === 0) {
+        calLeftYear = Number(newYear);
+        calLeftMonth = Number(newMonth);
+      } else {
+        calRightYear = Number(newYear);
+        calRightMonth = Number(newMonth);
+      }
       renderCbrCalendar();
     }
-
-
-    /** Функция applyCbrCalendarRange: выполняет соответствующий этап клиентского дашборда.
-
-     * Параметры: нет. Логика: использует переданные значения и состояние приложения,
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
 
     function applyCbrCalendarRange() {
       if (calTempFrom && calTempTo) {
-        document.getElementById("dateFrom").value = calTempFrom;
-        document.getElementById("dateTo").value = calTempTo;
+        const minIso = calTempFrom <= calTempTo ? calTempFrom : calTempTo;
+        const maxIso = calTempFrom <= calTempTo ? calTempTo : calTempFrom;
+        document.getElementById("dateFrom").value = minIso;
+        document.getElementById("dateTo").value = maxIso;
         onPeriodChange();
-        showActionToast("Период: " + fmtRuDate(calTempFrom) + " — " + fmtRuDate(calTempTo));
+        showActionToast("Период: " + fmtRuDate(minIso) + " — " + fmtRuDate(maxIso));
       }
       document.getElementById("cbrRangeWrap")?.classList.remove("open");
     }
-
-
-
-    /** Функция updateCbrCalHighlight: выполняет соответствующий этап клиентского дашборда.
-
-
-
-     * Параметры: previewEndIso. Логика: использует переданные значения и состояние приложения,
-
-
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
-
-
 
     function updateCbrCalHighlight(previewEndIso) {
       const startIso = calTempFrom;
@@ -243,26 +271,10 @@
       if (hint) hint.textContent = fmtRuDate(minIso) + " — " + fmtRuDate(maxIso);
     }
 
-    /** Функция onCbrCalDayHover: выполняет соответствующий этап клиентского дашборда.
-
-     * Параметры: iso. Логика: использует переданные значения и состояние приложения,
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
-
     function onCbrCalDayHover(iso) {
       if (!calSelectingEnd || !calTempFrom) return;
       updateCbrCalHighlight(iso);
     }
-
-    /** Функция onCbrCalDayClick: выполняет соответствующий этап клиентского дашборда.
-
-     * Параметры: iso. Логика: использует переданные значения и состояние приложения,
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
 
     function onCbrCalDayClick(iso) {
       calIgnoreNextDocClick = true;
@@ -277,30 +289,13 @@
       renderCbrCalendar();
     }
 
-
-    /** Функция toggleCalSubSelect: выполняет соответствующий этап клиентского дашборда.
-
-     * Параметры: e. Логика: использует переданные значения и состояние приложения,
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
-
     function toggleCalSubSelect(e) {
       e.stopPropagation();
       const cs = e.target.closest(".custom-select");
       const wasOpen = cs.classList.contains("open");
-      document.querySelectorAll("#cbrCalPopover .custom-select.open").forEach(d => d.classList.remove("open"));
+      document.querySelectorAll(".cbr-cal-popover .custom-select.open").forEach(d => d.classList.remove("open"));
       if (!wasOpen) cs.classList.add("open");
     }
-
-    /** Функция buildSingleMonthHtml: выполняет соответствующий этап клиентского дашборда.
-
-     * Параметры: year, month, panelOffset. Логика: использует переданные значения и состояние приложения,
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
 
     function buildSingleMonthHtml(year, month, panelOffset) {
       const mDdId = "calMonthDd_" + panelOffset;
@@ -318,10 +313,9 @@
           ' onclick="setCbrCalMonthYear(' + panelOffset + ', ' + month + ', ' + y + ')">' + y + '</button>';
       }
 
-
       const navHtml =
         '<div class="cbr-cal-nav">' +
-          '<button type="button" class="cbr-cal-arrow" onclick="shiftCbrCalMonth(-1)" title="Предыдущий месяц">◀</button>' +
+          '<button type="button" class="cbr-cal-arrow" onclick="shiftCbrCalMonth(' + panelOffset + ', -1)" title="Предыдущий месяц">◀</button>' +
           '<div class="cbr-cal-selects">' +
             '<div class="custom-select left-align" id="' + mDdId + '">' +
               '<button type="button" class="custom-select-btn" onclick="toggleCalSubSelect(event)"><span>' + RU_MONTHS_NOM[month] + '</span><span>▾</span></button>' +
@@ -332,7 +326,7 @@
               '<div class="custom-select-menu">' + yearItems + '</div>' +
             '</div>' +
           '</div>' +
-          '<button type="button" class="cbr-cal-arrow" onclick="shiftCbrCalMonth(1)" title="Следующий месяц">▶</button>' +
+          '<button type="button" class="cbr-cal-arrow" onclick="shiftCbrCalMonth(' + panelOffset + ', 1)" title="Следующий месяц">▶</button>' +
         '</div>';
 
       const dows = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map(d => '<div class="cbr-cal-dow">' + d + '</div>').join("");
@@ -340,16 +334,17 @@
       const firstDay = new Date(year, month, 1);
       const startOffset = (firstDay.getDay() + 6) % 7;
       const gridStart = new Date(year, month, 1 - startOffset);
+      const minIso = calTempFrom && calTempTo ? (calTempFrom <= calTempTo ? calTempFrom : calTempTo) : calTempFrom;
+      const maxIso = calTempFrom && calTempTo ? (calTempFrom <= calTempTo ? calTempTo : calTempFrom) : calTempTo;
 
       let cellsHtml = "";
       for (let i = 0; i < 42; i++) {
         const cur = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
         const iso = cur.getFullYear() + "-" + String(cur.getMonth() + 1).padStart(2, "0") + "-" + String(cur.getDate()).padStart(2, "0");
         const isOther = cur.getMonth() !== month;
-        const isStart = iso === calTempFrom;
-        const isEnd = iso === calTempTo;
-        const inRange = calTempFrom && calTempTo && iso >= calTempFrom && iso <= calTempTo;
-
+        const isStart = iso === minIso;
+        const isEnd = iso === maxIso;
+        const inRange = minIso && maxIso && iso >= minIso && iso <= maxIso;
         const cls = [
           "cbr-cal-day",
           isOther ? "other-month" : "",
@@ -357,33 +352,147 @@
           isStart ? "range-start" : "",
           isEnd ? "range-end" : ""
         ].filter(Boolean).join(" ");
-
-        cellsHtml += '<div class="' + cls + '" data-iso="' + iso + '" onmouseenter="onCbrCalDayHover(\'' + iso + '\')" onclick="onCbrCalDayClick(\'' + iso + '\')">' + cur.getDate() + '</div>';
+        cellsHtml += tag(
+          "div",
+          'class="' + cls + '" data-iso="' + iso + '" onmouseenter="onCbrCalDayHover(\'' + iso + '\')" onclick="onCbrCalDayClick(\'' + iso + '\')"',
+          String(cur.getDate())
+        );
       }
-
-      return '<div class="cbr-cal-month">' + navHtml + '<div class="cbr-cal-grid">' + dows + cellsHtml + '</div></div>';
+      return tag("div", 'class="cbr-cal-month"', navHtml + tag("div", 'class="cbr-cal-grid"', dows + cellsHtml));
     }
-
-    /** Функция renderCbrCalendar: выполняет соответствующий этап клиентского дашборда.
-
-     * Параметры: нет. Логика: использует переданные значения и состояние приложения,
-
-     * взаимодействует с DOM/данными согласно назначению функции.
-
-     * Результат: возвращаемое значение или обновлённое состояние интерфейса. */
 
     function renderCbrCalendar() {
       const panels = document.getElementById("cbrCalPanels");
       const hint = document.getElementById("cbrCalHint");
       if (!panels) return;
-      const rightDate = new Date(calLeftYear, calLeftMonth + 1, 1);
       panels.innerHTML =
         buildSingleMonthHtml(calLeftYear, calLeftMonth, 0) +
-        buildSingleMonthHtml(rightDate.getFullYear(), rightDate.getMonth(), 1);
+        buildSingleMonthHtml(calRightYear, calRightMonth, 1);
       if (hint && calTempFrom && calTempTo) {
-        hint.textContent = fmtRuDate(calTempFrom) + " — " + fmtRuDate(calTempTo);
+        const minIso = calTempFrom <= calTempTo ? calTempFrom : calTempTo;
+        const maxIso = calTempFrom <= calTempTo ? calTempTo : calTempFrom;
+        hint.textContent = fmtRuDate(minIso) + " — " + fmtRuDate(maxIso);
       }
     }
+
+    /* =====================================================================
+       КАЛЕНДАРЬ И РУЧНОЙ ВВОД ДАТЫ В БЛОКЕ «СВОДНАЯ ИНФОРМАЦИЯ»
+       ===================================================================== */
+    let sumCalYear = new Date().getFullYear();
+    let sumCalMonth = new Date().getMonth();
+
+    function toggleSummaryCalendar(e) {
+      if (e) e.stopPropagation();
+      const wrap = document.getElementById("summaryRangeWrap");
+      const { minDt, maxDt } = getSummaryBounds();
+      if (!wrap || !minDt || !maxDt) return;
+      const willOpen = !wrap.classList.contains("open");
+      closeDropdowns();
+      if (willOpen) {
+        const curIso = document.getElementById("summaryDate")?.value || maxDt;
+        const d = new Date(curIso + "T00:00:00");
+        sumCalYear = d.getFullYear();
+        sumCalMonth = d.getMonth();
+        renderSummaryCalendar();
+        wrap.classList.add("open");
+      }
+    }
+
+    function shiftSummaryCalMonth(delta) {
+      calIgnoreNextDocClick = true;
+      const d = new Date(sumCalYear, sumCalMonth + delta, 1);
+      sumCalYear = d.getFullYear();
+      sumCalMonth = d.getMonth();
+      renderSummaryCalendar();
+    }
+
+    function setSummaryCalMonthYear(newMonth, newYear) {
+      calIgnoreNextDocClick = true;
+      sumCalYear = Number(newYear);
+      sumCalMonth = Number(newMonth);
+      renderSummaryCalendar();
+    }
+
+    function onSummaryCalDayClick(iso) {
+      const { minDt, maxDt } = getSummaryBounds();
+      if (!minDt || !maxDt || iso < minDt || iso > maxDt) return;
+      document.getElementById("summaryDate").value = iso;
+      document.getElementById("summaryRangeWrap")?.classList.remove("open");
+      renderLastDealSummary();
+      showActionToast("Сводка за " + fmtRuDate(iso));
+    }
+
+    function renderSummaryCalendar() {
+      const container = document.getElementById("summaryCalPanel");
+      if (!container) return;
+      const { minDt, maxDt } = getSummaryBounds();
+      const selectedIso = document.getElementById("summaryDate")?.value || maxDt;
+      const minY = minDt ? Number(minDt.slice(0, 4)) : 1992;
+      const maxY = maxDt ? Number(maxDt.slice(0, 4)) : new Date().getFullYear();
+
+      const monthItems = RU_MONTHS_NOM.map((mName, idx) =>
+        tag("button", 'type="button"' + (idx === sumCalMonth ? ' class="selected"' : '') + ' onclick="setSummaryCalMonthYear(' + idx + ', ' + sumCalYear + ')"', mName)
+      ).join("");
+
+      let yearItems = "";
+      for (let y = minY; y <= maxY; y++) {
+        yearItems += tag("button", 'type="button"' + (y === sumCalYear ? ' class="selected"' : '') + ' onclick="setSummaryCalMonthYear(' + sumCalMonth + ', ' + y + ')"', String(y));
+      }
+
+      const navHtml = tag("div", 'class="cbr-cal-nav"',
+        tag("button", 'type="button" class="cbr-cal-arrow" onclick="shiftSummaryCalMonth(-1)" title="Предыдущий месяц"', "◀") +
+        tag("div", 'class="cbr-cal-selects"',
+          tag("div", 'class="custom-select left-align" id="sumCalMonthDd"',
+            tag("button", 'type="button" class="custom-select-btn" onclick="toggleCalSubSelect(event)"', tag("span", "", RU_MONTHS_NOM[sumCalMonth]) + tag("span", "", "▾")) +
+            tag("div", 'class="custom-select-menu"', monthItems)
+          ) +
+          tag("div", 'class="custom-select" id="sumCalYearDd"',
+            tag("button", 'type="button" class="custom-select-btn" onclick="toggleCalSubSelect(event)"', tag("span", "", String(sumCalYear)) + tag("span", "", "▾")) +
+            tag("div", 'class="custom-select-menu"', yearItems)
+          )
+        ) +
+        tag("button", 'type="button" class="cbr-cal-arrow" onclick="shiftSummaryCalMonth(1)" title="Следующий месяц"', "▶")
+      );
+
+      const dows = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map(d => tag("div", 'class="cbr-cal-dow"', d)).join("");
+      const firstDay = new Date(sumCalYear, sumCalMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const gridStart = new Date(sumCalYear, sumCalMonth, 1 - startOffset);
+
+      let cellsHtml = "";
+      for (let i = 0; i < 42; i++) {
+        const cur = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+        const iso = cur.getFullYear() + "-" + String(cur.getMonth() + 1).padStart(2, "0") + "-" + String(cur.getDate()).padStart(2, "0");
+        const isOther = cur.getMonth() !== sumCalMonth;
+        const isDisabled = !minDt || !maxDt || iso < minDt || iso > maxDt;
+        const isSel = iso === selectedIso;
+        const cls = [
+          "cbr-cal-day",
+          isOther ? "other-month" : "",
+          isDisabled ? "disabled-day" : "",
+          isSel ? "range-start range-end" : ""
+        ].filter(Boolean).join(" ");
+        cellsHtml += tag("div", 'class="' + cls + '" data-iso="' + iso + '" onclick="onSummaryCalDayClick(\'' + iso + '\')"', String(cur.getDate()));
+      }
+
+      container.innerHTML = tag("div", 'class="cbr-cal-month"', navHtml + tag("div", 'class="cbr-cal-grid"', dows + cellsHtml));
+    }
+
+function commitManualSummaryDateInput() {
+const disp = document.getElementById("summaryDateDisplay");
+const inp = document.getElementById("summaryDate");
+const { minDt, maxDt } = getSummaryBounds();
+if (!disp || !inp || !minDt || !maxDt) return;
+const parsed = parseStrictRuDate(disp.value);
+if (!parsed || parsed < minDt || parsed > maxDt) {
+disp.value = inp.value ? fmtRuDate(inp.value) : "—";
+showActionToast("Укажите дату в пределах периода: " + fmtRuDate(minDt) + " — " + fmtRuDate(maxDt), "warn");
+return;
+}
+inp.value = parsed;
+renderLastDealSummary();
+showActionToast("Сводка за " + fmtRuDate(parsed));
+}
 
     /** Функция updateSetting: выполняет соответствующий этап клиентского дашборда.
 
@@ -2962,7 +3071,7 @@ function onSummaryDateChange() { renderLastDealSummary(); }
       }
       const targetDt = (sumInput && sumInput.value) ? sumInput.value : preferredDt;
       const sumDisp = document.getElementById("summaryDateDisplay");
-      if (sumDisp) sumDisp.textContent = fmtRuDate(targetDt);
+      if (sumDisp) sumDisp.value = fmtRuDate(targetDt);
       lastDealRow = buildSummaryRow(targetDt);
       renderAllSummaryTiles(lastDealRow);
       updateSummaryStepButtons(targetDt, minDt, maxDt);
@@ -3594,9 +3703,35 @@ function initRawChips() {
     setFaviconState("idle");
     requestAnimationFrame(syncStickyTop);
 
+    const periodInpEl = document.getElementById("dateRangeDisplay");
+    if (periodInpEl) {
+      periodInpEl.addEventListener("input", () => {
+        periodInpEl.value = formatRangeInputMask(periodInpEl.value);
+      });
+      periodInpEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); periodInpEl.blur(); }
+      });
+      periodInpEl.addEventListener("blur", commitManualPeriodInput);
+    }
+
+    const summaryInpEl = document.getElementById("summaryDateDisplay");
+    if (summaryInpEl) {
+      summaryInpEl.addEventListener("input", () => {
+        const digits = summaryInpEl.value.replace(/\D/g, "").slice(0, 8);
+        if (digits.length <= 2) summaryInpEl.value = digits;
+        else if (digits.length <= 4) summaryInpEl.value = digits.slice(0, 2) + "." + digits.slice(2);
+        else summaryInpEl.value = digits.slice(0, 2) + "." + digits.slice(2, 4) + "." + digits.slice(4, 8);
+      });
+      summaryInpEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); summaryInpEl.blur(); }
+      });
+      summaryInpEl.addEventListener("blur", commitManualSummaryDateInput);
+    }
+
     if (appSettings.autoLoad) {
       loadAll(document.getElementById("btnAll"));
     }
+
   
 
 /* =====================================================================
