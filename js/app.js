@@ -874,11 +874,15 @@ showActionToast("Настройки сброшены по умолчанию");
 
     function syncStickyTop() {
       const header = document.getElementById("appHeader");
-      const tabsEl = header ? header.querySelector(".header-tabs") : null;
+      const tabsEl = document.getElementById("appTabs") || document.querySelector(".header-tabs");
       const isMobile = window.innerWidth <= 700;
+      const headerBottom = header ? (header.offsetHeight + 12) : 78;
+      document.documentElement.style.setProperty("--tabs-top", (isMobile ? 0 : headerBottom) + "px");
+
+      const tabsH = tabsEl ? tabsEl.offsetHeight : 46;
       const topH = isMobile
-        ? (tabsEl ? tabsEl.offsetHeight : 44)
-        : (header ? header.offsetHeight + 8 : 116);
+        ? tabsH
+        : (headerBottom + tabsH);
       document.documentElement.style.setProperty("--sticky-top", topH + "px");
 
       const openSecHead = document.querySelector("#tab-summary .section-card.collapsible:not(.collapsed) > .sec-head");
