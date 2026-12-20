@@ -42,9 +42,9 @@ data/market_data.json используется клиентом в режиме 
           <div class="date-range-wrap" id="cbrRangeWrap">
             <input type="hidden" id="dateFrom" />
             <input type="hidden" id="dateTo" />
-            <div class="date-range-box" data-action-click="toggleCbrCalendar(event)" title="Нажмите, чтобы выбрать период в календаре">
-              <span class="date-range-text" id="dateRangeDisplay">01.11.2026 - 30.11.2026</span>
-              <span class="cal-trigger-icon" aria-hidden="true">
+            <div class="date-range-box" title="Введите даты (ДД.ММ.ГГГГ - ДД.ММ.ГГГГ) или нажмите на иконку календаря">
+              <input type="text" class="date-range-input" id="dateRangeDisplay" value="01.11.2026 - 30.11.2026" placeholder="ДД.ММ.ГГГГ - ДД.ММ.ГГГГ" autocomplete="off" />
+              <span class="cal-trigger-icon" data-action-click="toggleCbrCalendar(event)" title="Открыть календарь" aria-hidden="true">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               </span>
             </div>
@@ -86,13 +86,18 @@ data/market_data.json используется клиентом в режиме 
           <div class="sec-actions">
             <div class="period">
               <button type="button" class="date-step-btn" id="btnPrevSummaryDate" data-action-click="stepSummaryDate(-1)" title="Предыдущий день (←)" disabled>‹</button>
-              <div class="date-range-box summary-date-box" data-action-click="openSummaryDatePicker()" title="Выбрать дату сводки">
-                <span class="sum-date-label-text">За:</span>
-                <span class="date-range-text" id="summaryDateDisplay">—</span>
-                <input type="date" id="summaryDate" class="summary-date-native" data-action-change="onSummaryDateChange()" />
-                <span class="cal-trigger-icon" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                </span>
+              <div class="date-range-wrap" id="summaryRangeWrap">
+                <input type="hidden" id="summaryDate" />
+                <div class="date-range-box summary-date-box" title="Введите дату (ДД.ММ.ГГГГ) или откройте календарь">
+                  <span class="sum-date-label-text">За:</span>
+                  <input type="text" class="date-range-input summary-date-input" id="summaryDateDisplay" value="—" placeholder="ДД.ММ.ГГГГ" autocomplete="off" />
+                  <span class="cal-trigger-icon" data-action-click="toggleSummaryCalendar(event)" title="Открыть календарь сводки" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  </span>
+                </div>
+                <div class="cbr-cal-popover summary-cal-popover" id="summaryCalPopover" data-action-click="event.stopPropagation()">
+                  <div id="summaryCalPanel"></div>
+                </div>
               </div>
               <button type="button" class="date-step-btn" id="btnNextSummaryDate" data-action-click="stepSummaryDate(1)" title="Следующий день (→)" disabled>›</button>
             </div>
