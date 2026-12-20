@@ -957,23 +957,21 @@
       .container { padding: 0 8px 12px 8px; }
       .section-card { padding: 12px; border-radius: 18px; margin-bottom: 12px; }
 
-       /* Закреплённая компактная мобильная шапка (при прокрутке сворачивается до полосы вкладок 44px) */
+       /* На мобильных прокручиваем шапку вместе со страницей, закрепляем только полосу вкладок */
       .sticky-shell {
-        position: sticky; top: 0; z-index: 100;
+        position: static;
         background: var(--bg);
-        box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.14);
+        box-shadow: none;
         padding-top: 6px; margin-bottom: 10px;
-      }
-      .sticky-shell.mobile-compact {
-        padding-top: 4px;
-      }
-      .sticky-shell.mobile-compact .header-top {
-        display: none;
       }
       .header-top { flex-direction: column; align-items: stretch; gap: 7px; padding: 9px 11px; border-radius: 16px; }
       .header-top h1 { font-size: 0.96rem; }
       .header-top p.sub { font-size: 0.72rem; }
-      .header-tabs { padding: 6px 0 4px 0; gap: 6px; background: var(--bg); }
+      .header-tabs {
+        position: sticky; top: 0; z-index: 100;
+        padding: 6px 0 6px 0; gap: 6px; background: var(--bg);
+        box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.14);
+      }
       .header-tabs .tab-btn { flex: 1; justify-content: center; text-align: center; padding: 6px 8px; font-size: 0.79rem; }
 
       /* Пресеты 4 в ряд, выбор дат на всю ширину, кнопки действий в 1 ряд */
