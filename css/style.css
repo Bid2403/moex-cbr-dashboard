@@ -487,26 +487,7 @@
       border-radius: 20px 20px 0 0;
       box-shadow: 0 -18px 0 2px var(--bg), 0 4px 12px rgba(15, 23, 42, 0.05);
     }
-       .section-card.collapsible:not(.collapsed) .table-wrap::before,
-    .section-card.collapsible:not(.collapsed) .table-wrap::after {
-      content: "";
-      position: sticky;
-      top: calc(var(--thead-top, 175px) - 2px);
-      display: block;
-      width: 19px;
-      height: 19px;
-      margin-bottom: -19px;
-      z-index: 38;
-      pointer-events: none;
-    }
-    .section-card.collapsible:not(.collapsed) .table-wrap::before {
-      float: left; margin-left: -2px;
-      background: radial-gradient(circle at 100% 100%, transparent 15px, var(--th-border) 15.5px, var(--card) 16px);
-    }
-    .section-card.collapsible:not(.collapsed) .table-wrap::after {
-      float: right; margin-right: -2px;
-      background: radial-gradient(circle at 0% 100%, transparent 15px, var(--th-border) 15.5px, var(--card) 16px);
-    }
+    /* Плавающие заголовки для таблиц MOEX и ЦБ РФ используют общий стиль .floating-thead-bar */
 
     .accordion-chevron {
       background: var(--card-alt); border: 1px solid var(--border); color: var(--muted);
@@ -620,11 +601,12 @@
     /* 5. Таблицы, плавающие заголовки, сортировка и подсветка дат. */
     .table-wrap {
       overflow-x: auto;
+      overflow-y: visible;
       border: 1px solid var(--border); border-radius: 16px;
       margin-bottom: 12px; position: relative;
       background: var(--card);
     }
-    #tab-summary .table-wrap { overflow-x: clip; }
+    #tab-summary .table-wrap { overflow-x: auto; overflow-y: visible; }
     #tab-raw .table-wrap { overflow-x: auto; overflow-y: visible; }
 
     .floating-thead-bar {
@@ -683,19 +665,18 @@
     thead th {
       background: var(--th-bg); color: var(--th-text, #f8fafc); text-align: right; cursor: pointer;
       white-space: nowrap; line-height: 1.25;
-      position: sticky; top: var(--thead-top, 175px); z-index: 30;
+      position: static !important;
       border-right: 1px solid var(--th-border);
       border-bottom: 2px solid var(--th-border);
     }
     thead th:last-child { border-right: none; }
-    thead th:first-child { text-align: center; border-right: 2px solid var(--th-border); }
-    #tab-raw .raw-table thead th { position: static !important; background: var(--th-bg); text-align: right; }
-    #tab-raw .raw-table thead th:first-child,
-    #tab-raw .raw-table thead th.th-date-col { text-align: center; }
-    #tab-raw .raw-table thead th:first-child {
+    thead th:first-child,
+    thead th.th-date-col { text-align: center; }
+    thead th:first-child {
       position: sticky !important; top: auto !important; left: 0 !important; z-index: 15 !important;
       background: var(--th-bg); border-right: 2px solid var(--th-border);
     }
+
 
     td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     td.date, td.date-cell { text-align: center; }
@@ -718,7 +699,7 @@
       color: var(--row-off-text, var(--muted));
     }
     tbody tr.row-off td.date,
-    .raw-table tbody tr.row-off td:first-child {
+    table tbody tr.row-off td:first-child {
       font-weight: 600;
       background: var(--col-date-off-bg) !important;
       color: var(--row-off-text, var(--muted));
@@ -732,7 +713,7 @@
       color: var(--text);
     }
     tbody tr.row-today td.date,
-    .raw-table tbody tr.row-today td:first-child {
+    table tbody tr.row-today td:first-child {
       background: var(--col-date-today-bg, var(--row-today)) !important;
       color: var(--today-accent, var(--primary)) !important;
       box-shadow: inset 4px 0 0 var(--today-accent, var(--primary)), 2px 0 0 var(--border-strong);
@@ -750,7 +731,7 @@
     }
     tbody tr:hover td:first-child,
     tbody tr:hover td.date,
-    .raw-table tbody tr:hover td:first-child {
+    table tbody tr:hover td:first-child {
       background: var(--col-date-hover-bg, #fde68a) !important;
       color: var(--hover-text, #1c1917) !important;
       box-shadow: inset 5px 0 0 var(--hover-accent, #d97706), 2px 0 0 var(--border-strong) !important;
@@ -759,8 +740,9 @@
 
     .th-sub { display: block; font-size: 0.68rem; font-weight: 500; color: var(--th-sub-text, #cbd5e1); margin-top: 2px; }
 
-    .raw-table tbody td:first-child { position: sticky; left: 0; z-index: 5; background: var(--col-date-bg); box-shadow: 2px 0 0 var(--border-strong); }
-    .raw-table tr.row-has-data td:first-child { background: var(--col-date-bg); }
+    table tbody td:first-child { position: sticky; left: 0; z-index: 5; background: var(--col-date-bg); box-shadow: 2px 0 0 var(--border-strong); }
+    table tr.row-has-data td:first-child { background: var(--col-date-bg); }
+
 
 
 
