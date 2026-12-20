@@ -1,16 +1,15 @@
 {
-  "_comment": "База исходных записей MOEX/ЦБ РФ и производственного календаря. Формируется scripts/fetch_data.py; читается js/app.js в режиме db.",
   "schema_version": 1,
+  "updated_at": "2026-12-20T16:23:36+03:00",
   "meta": {
-    "updated_at": null,
-    "timezone": "Europe/Moscow",
-    "description": "Стартовый шаблон. Заполнится после первого запуска GitHub Actions."
+    "updated_at": "2026-12-20T16:23:36+03:00",
+    "timezone": "Europe/Moscow"
   },
   "sources": {
     "moex": {
-      "status": "pending",
+      "status": "error",
       "last_success": null,
-      "error": null,
+      "error": "Не удалось получить https://iss.moex.com/iss/history/engines/stock/markets/shares/boards/TQBR/securities/SBER.json: HTTPSConnectionPool(host='iss.moex.com', port=443): Max retries exceeded with url: /iss/history/engines/stock/markets/shares/boards/TQBR/securities/SBER.json?from=2026-10-21&till=2026-12-27&start=0&limit=100&iss.meta=off&iss.only=history&boardid=TQBR (Caused by ConnectTimeoutError(<HTTPSConnection(host='iss.moex.com', port=443) at 0x7f48ec74b9e0>, 'Connection to iss.moex.com timed out. (connect timeout=15)'))",
       "data": {
         "stocks": {
           "SBER": [],
@@ -22,30 +21,3093 @@
       }
     },
     "cbr": {
-      "status": "pending",
-      "last_success": null,
+      "status": "ok",
+      "last_success": "2026-12-20T16:23:35+03:00",
       "error": null,
       "data": {
         "currencies": {
-          "USD": [],
-          "EUR": [],
-          "GBP": [],
-          "CNY": [],
-          "JPY": []
+          "USD": [
+            {
+              "Date": "21.10.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,8879",
+              "VunitRate": "82,8879"
+            },
+            {
+              "Date": "22.10.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "81,9739",
+              "VunitRate": "81,9739"
+            },
+            {
+              "Date": "23.10.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "81,1255",
+              "VunitRate": "81,1255"
+            },
+            {
+              "Date": "24.10.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "80,5381",
+              "VunitRate": "80,5381"
+            },
+            {
+              "Date": "27.10.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "80,4909",
+              "VunitRate": "80,4909"
+            },
+            {
+              "Date": "28.10.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "80,5307",
+              "VunitRate": "80,5307"
+            },
+            {
+              "Date": "29.10.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "80,8664",
+              "VunitRate": "80,8664"
+            },
+            {
+              "Date": "30.10.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "80,6761",
+              "VunitRate": "80,6761"
+            },
+            {
+              "Date": "31.10.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "80,5573",
+              "VunitRate": "80,5573"
+            },
+            {
+              "Date": "03.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "80,9734",
+              "VunitRate": "80,9734"
+            },
+            {
+              "Date": "04.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "81,6699",
+              "VunitRate": "81,6699"
+            },
+            {
+              "Date": "06.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "81,7947",
+              "VunitRate": "81,7947"
+            },
+            {
+              "Date": "07.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,1386",
+              "VunitRate": "82,1386"
+            },
+            {
+              "Date": "10.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,7536",
+              "VunitRate": "82,7536"
+            },
+            {
+              "Date": "11.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,5486",
+              "VunitRate": "82,5486"
+            },
+            {
+              "Date": "12.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,6617",
+              "VunitRate": "82,6617"
+            },
+            {
+              "Date": "13.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,9803",
+              "VunitRate": "82,9803"
+            },
+            {
+              "Date": "14.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,1516",
+              "VunitRate": "82,1516"
+            },
+            {
+              "Date": "17.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,5143",
+              "VunitRate": "82,5143"
+            },
+            {
+              "Date": "18.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,4529",
+              "VunitRate": "82,4529"
+            },
+            {
+              "Date": "19.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,2281",
+              "VunitRate": "82,2281"
+            },
+            {
+              "Date": "20.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "81,9290",
+              "VunitRate": "81,929"
+            },
+            {
+              "Date": "21.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,1911",
+              "VunitRate": "82,1911"
+            },
+            {
+              "Date": "24.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,1488",
+              "VunitRate": "82,1488"
+            },
+            {
+              "Date": "25.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,1664",
+              "VunitRate": "82,1664"
+            },
+            {
+              "Date": "26.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,3130",
+              "VunitRate": "82,313"
+            },
+            {
+              "Date": "27.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,1265",
+              "VunitRate": "82,1265"
+            },
+            {
+              "Date": "28.11.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,2732",
+              "VunitRate": "82,2732"
+            },
+            {
+              "Date": "01.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,3692",
+              "VunitRate": "82,3692"
+            },
+            {
+              "Date": "02.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "83,0415",
+              "VunitRate": "83,0415"
+            },
+            {
+              "Date": "03.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "83,0426",
+              "VunitRate": "83,0426"
+            },
+            {
+              "Date": "04.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,8380",
+              "VunitRate": "82,838"
+            },
+            {
+              "Date": "05.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "83,3782",
+              "VunitRate": "83,3782"
+            },
+            {
+              "Date": "08.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "83,2502",
+              "VunitRate": "83,2502"
+            },
+            {
+              "Date": "09.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "83,7995",
+              "VunitRate": "83,7995"
+            },
+            {
+              "Date": "10.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,7961",
+              "VunitRate": "82,7961"
+            },
+            {
+              "Date": "11.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,7717",
+              "VunitRate": "82,7717"
+            },
+            {
+              "Date": "12.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "82,7937",
+              "VunitRate": "82,7937"
+            },
+            {
+              "Date": "15.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "83,4818",
+              "VunitRate": "83,4818"
+            },
+            {
+              "Date": "16.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "83,3603",
+              "VunitRate": "83,3603"
+            },
+            {
+              "Date": "17.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "83,7233",
+              "VunitRate": "83,7233"
+            },
+            {
+              "Date": "18.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "83,2852",
+              "VunitRate": "83,2852"
+            },
+            {
+              "Date": "19.12.2026",
+              "Id": "R01235",
+              "Nominal": "1",
+              "Value": "83,4458",
+              "VunitRate": "83,4458"
+            }
+          ],
+          "EUR": [
+            {
+              "Date": "21.10.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "93,0417",
+              "VunitRate": "93,0417"
+            },
+            {
+              "Date": "22.10.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "91,9337",
+              "VunitRate": "91,9337"
+            },
+            {
+              "Date": "23.10.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "91,1364",
+              "VunitRate": "91,1364"
+            },
+            {
+              "Date": "24.10.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,2429",
+              "VunitRate": "90,2429"
+            },
+            {
+              "Date": "27.10.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,0935",
+              "VunitRate": "90,0935"
+            },
+            {
+              "Date": "28.10.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,0977",
+              "VunitRate": "90,0977"
+            },
+            {
+              "Date": "29.10.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,1660",
+              "VunitRate": "90,166"
+            },
+            {
+              "Date": "30.10.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,8167",
+              "VunitRate": "89,8167"
+            },
+            {
+              "Date": "31.10.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,6603",
+              "VunitRate": "89,6603"
+            },
+            {
+              "Date": "03.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,4635",
+              "VunitRate": "90,4635"
+            },
+            {
+              "Date": "04.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "91,6010",
+              "VunitRate": "91,601"
+            },
+            {
+              "Date": "06.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "92,1581",
+              "VunitRate": "92,1581"
+            },
+            {
+              "Date": "07.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "92,1924",
+              "VunitRate": "92,1924"
+            },
+            {
+              "Date": "10.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "92,3944",
+              "VunitRate": "92,3944"
+            },
+            {
+              "Date": "11.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "92,3966",
+              "VunitRate": "92,3966"
+            },
+            {
+              "Date": "12.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "92,6968",
+              "VunitRate": "92,6968"
+            },
+            {
+              "Date": "13.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "92,3322",
+              "VunitRate": "92,3322"
+            },
+            {
+              "Date": "14.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "91,0322",
+              "VunitRate": "91,0322"
+            },
+            {
+              "Date": "17.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "91,1948",
+              "VunitRate": "91,1948"
+            },
+            {
+              "Date": "18.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,8136",
+              "VunitRate": "90,8136"
+            },
+            {
+              "Date": "19.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,3605",
+              "VunitRate": "90,3605"
+            },
+            {
+              "Date": "20.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,8597",
+              "VunitRate": "89,8597"
+            },
+            {
+              "Date": "21.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,3445",
+              "VunitRate": "90,3445"
+            },
+            {
+              "Date": "24.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,2815",
+              "VunitRate": "90,2815"
+            },
+            {
+              "Date": "25.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,8818",
+              "VunitRate": "89,8818"
+            },
+            {
+              "Date": "26.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,2397",
+              "VunitRate": "90,2397"
+            },
+            {
+              "Date": "27.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,8053",
+              "VunitRate": "89,8053"
+            },
+            {
+              "Date": "28.11.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,2948",
+              "VunitRate": "90,2948"
+            },
+            {
+              "Date": "01.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,2519",
+              "VunitRate": "90,2519"
+            },
+            {
+              "Date": "02.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,4654",
+              "VunitRate": "90,4654"
+            },
+            {
+              "Date": "03.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,5746",
+              "VunitRate": "90,5746"
+            },
+            {
+              "Date": "04.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,9289",
+              "VunitRate": "89,9289"
+            },
+            {
+              "Date": "05.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,2736",
+              "VunitRate": "90,2736"
+            },
+            {
+              "Date": "08.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,9185",
+              "VunitRate": "89,9185"
+            },
+            {
+              "Date": "09.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "91,0482",
+              "VunitRate": "91,0482"
+            },
+            {
+              "Date": "10.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,8007",
+              "VunitRate": "89,8007"
+            },
+            {
+              "Date": "11.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,0556",
+              "VunitRate": "90,0556"
+            },
+            {
+              "Date": "12.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,8726",
+              "VunitRate": "89,8726"
+            },
+            {
+              "Date": "15.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "90,3273",
+              "VunitRate": "90,3273"
+            },
+            {
+              "Date": "16.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,6457",
+              "VunitRate": "89,6457"
+            },
+            {
+              "Date": "17.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,8602",
+              "VunitRate": "89,8602"
+            },
+            {
+              "Date": "18.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,1485",
+              "VunitRate": "89,1485"
+            },
+            {
+              "Date": "19.12.2026",
+              "Id": "R01239",
+              "Nominal": "1",
+              "Value": "89,3788",
+              "VunitRate": "89,3788"
+            }
+          ],
+          "GBP": [
+            {
+              "Date": "21.10.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "110,3901",
+              "VunitRate": "110,3901"
+            },
+            {
+              "Date": "22.10.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "109,7385",
+              "VunitRate": "109,7385"
+            },
+            {
+              "Date": "23.10.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "108,5784",
+              "VunitRate": "108,5784"
+            },
+            {
+              "Date": "24.10.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,6231",
+              "VunitRate": "107,6231"
+            },
+            {
+              "Date": "27.10.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,7532",
+              "VunitRate": "107,7532"
+            },
+            {
+              "Date": "28.10.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,4843",
+              "VunitRate": "107,4843"
+            },
+            {
+              "Date": "29.10.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,6574",
+              "VunitRate": "107,6574"
+            },
+            {
+              "Date": "30.10.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,3073",
+              "VunitRate": "107,3073"
+            },
+            {
+              "Date": "31.10.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,7454",
+              "VunitRate": "107,7454"
+            },
+            {
+              "Date": "03.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "108,4801",
+              "VunitRate": "108,4801"
+            },
+            {
+              "Date": "04.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "109,5683",
+              "VunitRate": "109,5683"
+            },
+            {
+              "Date": "06.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "110,1856",
+              "VunitRate": "110,1856"
+            },
+            {
+              "Date": "07.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "110,6900",
+              "VunitRate": "110,69"
+            },
+            {
+              "Date": "10.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "110,5588",
+              "VunitRate": "110,5588"
+            },
+            {
+              "Date": "11.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "110,6399",
+              "VunitRate": "110,6399"
+            },
+            {
+              "Date": "12.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "110,2294",
+              "VunitRate": "110,2294"
+            },
+            {
+              "Date": "13.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "110,2144",
+              "VunitRate": "110,2144"
+            },
+            {
+              "Date": "14.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "108,7523",
+              "VunitRate": "108,7523"
+            },
+            {
+              "Date": "17.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "109,1004",
+              "VunitRate": "109,1004"
+            },
+            {
+              "Date": "18.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "108,7306",
+              "VunitRate": "108,7306"
+            },
+            {
+              "Date": "19.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "108,5822",
+              "VunitRate": "108,5822"
+            },
+            {
+              "Date": "20.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,7202",
+              "VunitRate": "107,7202"
+            },
+            {
+              "Date": "21.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,8265",
+              "VunitRate": "107,8265"
+            },
+            {
+              "Date": "24.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,6314",
+              "VunitRate": "107,6314"
+            },
+            {
+              "Date": "25.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,0217",
+              "VunitRate": "107,0217"
+            },
+            {
+              "Date": "26.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,9700",
+              "VunitRate": "107,97"
+            },
+            {
+              "Date": "27.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,2736",
+              "VunitRate": "107,2736"
+            },
+            {
+              "Date": "28.11.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,8602",
+              "VunitRate": "107,8602"
+            },
+            {
+              "Date": "01.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,9531",
+              "VunitRate": "107,9531"
+            },
+            {
+              "Date": "02.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "108,2197",
+              "VunitRate": "108,2197"
+            },
+            {
+              "Date": "03.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "108,1879",
+              "VunitRate": "108,1879"
+            },
+            {
+              "Date": "04.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,9048",
+              "VunitRate": "107,9048"
+            },
+            {
+              "Date": "05.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "108,2082",
+              "VunitRate": "108,2082"
+            },
+            {
+              "Date": "08.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "108,2253",
+              "VunitRate": "108,2253"
+            },
+            {
+              "Date": "09.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "108,8891",
+              "VunitRate": "108,8891"
+            },
+            {
+              "Date": "10.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,7343",
+              "VunitRate": "107,7343"
+            },
+            {
+              "Date": "11.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "108,0171",
+              "VunitRate": "108,0171"
+            },
+            {
+              "Date": "12.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,0688",
+              "VunitRate": "107,0688"
+            },
+            {
+              "Date": "15.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,9086",
+              "VunitRate": "107,9086"
+            },
+            {
+              "Date": "16.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,1930",
+              "VunitRate": "107,193"
+            },
+            {
+              "Date": "17.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "107,5091",
+              "VunitRate": "107,5091"
+            },
+            {
+              "Date": "18.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "106,1137",
+              "VunitRate": "106,1137"
+            },
+            {
+              "Date": "19.12.2026",
+              "Id": "R01035",
+              "Nominal": "1",
+              "Value": "106,3851",
+              "VunitRate": "106,3851"
+            }
+          ],
+          "CNY": [
+            {
+              "Date": "21.10.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3708",
+              "VunitRate": "12,3708"
+            },
+            {
+              "Date": "22.10.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,2806",
+              "VunitRate": "12,2806"
+            },
+            {
+              "Date": "23.10.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,1460",
+              "VunitRate": "12,146"
+            },
+            {
+              "Date": "24.10.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,0557",
+              "VunitRate": "12,0557"
+            },
+            {
+              "Date": "27.10.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,0680",
+              "VunitRate": "12,068"
+            },
+            {
+              "Date": "28.10.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,0677",
+              "VunitRate": "12,0677"
+            },
+            {
+              "Date": "29.10.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,0816",
+              "VunitRate": "12,0816"
+            },
+            {
+              "Date": "30.10.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,0844",
+              "VunitRate": "12,0844"
+            },
+            {
+              "Date": "31.10.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,0873",
+              "VunitRate": "12,0873"
+            },
+            {
+              "Date": "03.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,1714",
+              "VunitRate": "12,1714"
+            },
+            {
+              "Date": "04.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,1816",
+              "VunitRate": "12,1816"
+            },
+            {
+              "Date": "06.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,2570",
+              "VunitRate": "12,257"
+            },
+            {
+              "Date": "07.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,2651",
+              "VunitRate": "12,2651"
+            },
+            {
+              "Date": "10.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3098",
+              "VunitRate": "12,3098"
+            },
+            {
+              "Date": "11.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3845",
+              "VunitRate": "12,3845"
+            },
+            {
+              "Date": "12.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3907",
+              "VunitRate": "12,3907"
+            },
+            {
+              "Date": "13.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,4009",
+              "VunitRate": "12,4009"
+            },
+            {
+              "Date": "14.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3149",
+              "VunitRate": "12,3149"
+            },
+            {
+              "Date": "17.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3472",
+              "VunitRate": "12,3472"
+            },
+            {
+              "Date": "18.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3419",
+              "VunitRate": "12,3419"
+            },
+            {
+              "Date": "19.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3004",
+              "VunitRate": "12,3004"
+            },
+            {
+              "Date": "20.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,2546",
+              "VunitRate": "12,2546"
+            },
+            {
+              "Date": "21.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,2759",
+              "VunitRate": "12,2759"
+            },
+            {
+              "Date": "24.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,2615",
+              "VunitRate": "12,2615"
+            },
+            {
+              "Date": "25.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,2767",
+              "VunitRate": "12,2767"
+            },
+            {
+              "Date": "26.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3154",
+              "VunitRate": "12,3154"
+            },
+            {
+              "Date": "27.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3184",
+              "VunitRate": "12,3184"
+            },
+            {
+              "Date": "28.11.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3270",
+              "VunitRate": "12,327"
+            },
+            {
+              "Date": "01.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3651",
+              "VunitRate": "12,3651"
+            },
+            {
+              "Date": "02.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,4195",
+              "VunitRate": "12,4195"
+            },
+            {
+              "Date": "03.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,4308",
+              "VunitRate": "12,4308"
+            },
+            {
+              "Date": "04.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,4213",
+              "VunitRate": "12,4213"
+            },
+            {
+              "Date": "05.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,4365",
+              "VunitRate": "12,4365"
+            },
+            {
+              "Date": "08.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,4330",
+              "VunitRate": "12,433"
+            },
+            {
+              "Date": "09.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,4939",
+              "VunitRate": "12,4939"
+            },
+            {
+              "Date": "10.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3507",
+              "VunitRate": "12,3507"
+            },
+            {
+              "Date": "11.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3324",
+              "VunitRate": "12,3324"
+            },
+            {
+              "Date": "12.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3578",
+              "VunitRate": "12,3578"
+            },
+            {
+              "Date": "15.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3961",
+              "VunitRate": "12,3961"
+            },
+            {
+              "Date": "16.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3735",
+              "VunitRate": "12,3735"
+            },
+            {
+              "Date": "17.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,4212",
+              "VunitRate": "12,4212"
+            },
+            {
+              "Date": "18.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3969",
+              "VunitRate": "12,3969"
+            },
+            {
+              "Date": "19.12.2026",
+              "Id": "R01375",
+              "Nominal": "1",
+              "Value": "12,3702",
+              "VunitRate": "12,3702"
+            }
+          ],
+          "JPY": [
+            {
+              "Date": "21.10.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "52,2688",
+              "VunitRate": "0,522688"
+            },
+            {
+              "Date": "22.10.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,7577",
+              "VunitRate": "0,517577"
+            },
+            {
+              "Date": "23.10.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,2771",
+              "VunitRate": "0,512771"
+            },
+            {
+              "Date": "24.10.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,4785",
+              "VunitRate": "0,514785"
+            },
+            {
+              "Date": "27.10.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,2029",
+              "VunitRate": "0,512029"
+            },
+            {
+              "Date": "28.10.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,0820",
+              "VunitRate": "0,51082"
+            },
+            {
+              "Date": "29.10.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,2331",
+              "VunitRate": "0,512331"
+            },
+            {
+              "Date": "30.10.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,0705",
+              "VunitRate": "0,510705"
+            },
+            {
+              "Date": "31.10.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,1475",
+              "VunitRate": "0,511475"
+            },
+            {
+              "Date": "03.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,3139",
+              "VunitRate": "0,513139"
+            },
+            {
+              "Date": "04.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,7553",
+              "VunitRate": "0,517553"
+            },
+            {
+              "Date": "06.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,8016",
+              "VunitRate": "0,518016"
+            },
+            {
+              "Date": "07.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "52,0887",
+              "VunitRate": "0,520887"
+            },
+            {
+              "Date": "10.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "52,2764",
+              "VunitRate": "0,522764"
+            },
+            {
+              "Date": "11.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "52,2096",
+              "VunitRate": "0,522096"
+            },
+            {
+              "Date": "12.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "52,0409",
+              "VunitRate": "0,520409"
+            },
+            {
+              "Date": "13.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,9862",
+              "VunitRate": "0,519862"
+            },
+            {
+              "Date": "14.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,3897",
+              "VunitRate": "0,513897"
+            },
+            {
+              "Date": "17.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,6198",
+              "VunitRate": "0,516198"
+            },
+            {
+              "Date": "18.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,8246",
+              "VunitRate": "0,518246"
+            },
+            {
+              "Date": "19.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,5246",
+              "VunitRate": "0,515246"
+            },
+            {
+              "Date": "20.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,3372",
+              "VunitRate": "0,513372"
+            },
+            {
+              "Date": "21.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,5402",
+              "VunitRate": "0,515402"
+            },
+            {
+              "Date": "24.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,5136",
+              "VunitRate": "0,515136"
+            },
+            {
+              "Date": "25.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,7095",
+              "VunitRate": "0,517095"
+            },
+            {
+              "Date": "26.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,6587",
+              "VunitRate": "0,516587"
+            },
+            {
+              "Date": "27.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,5870",
+              "VunitRate": "0,51587"
+            },
+            {
+              "Date": "28.11.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,6337",
+              "VunitRate": "0,516337"
+            },
+            {
+              "Date": "01.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,6421",
+              "VunitRate": "0,516421"
+            },
+            {
+              "Date": "02.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "52,0310",
+              "VunitRate": "0,52031"
+            },
+            {
+              "Date": "03.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,6274",
+              "VunitRate": "0,516274"
+            },
+            {
+              "Date": "04.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,5162",
+              "VunitRate": "0,515162"
+            },
+            {
+              "Date": "05.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,8070",
+              "VunitRate": "0,51807"
+            },
+            {
+              "Date": "08.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,7822",
+              "VunitRate": "0,517822"
+            },
+            {
+              "Date": "09.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "52,2604",
+              "VunitRate": "0,522604"
+            },
+            {
+              "Date": "10.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,4517",
+              "VunitRate": "0,514517"
+            },
+            {
+              "Date": "11.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,3759",
+              "VunitRate": "0,513759"
+            },
+            {
+              "Date": "12.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,2654",
+              "VunitRate": "0,512654"
+            },
+            {
+              "Date": "15.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,6659",
+              "VunitRate": "0,516659"
+            },
+            {
+              "Date": "16.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,4729",
+              "VunitRate": "0,514729"
+            },
+            {
+              "Date": "17.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,7609",
+              "VunitRate": "0,517609"
+            },
+            {
+              "Date": "18.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,3979",
+              "VunitRate": "0,513979"
+            },
+            {
+              "Date": "19.12.2026",
+              "Id": "R01820",
+              "Nominal": "100",
+              "Value": "51,7333",
+              "VunitRate": "0,517333"
+            }
+          ]
         },
-        "gold": [],
-        "ruonia": [],
-        "key_rate": []
+        "gold": [
+          {
+            "Date": "21.10.2026",
+            "Code": "1",
+            "Buy": "11053,5",
+            "Sell": "11053,5"
+          },
+          {
+            "Date": "22.10.2026",
+            "Code": "1",
+            "Buy": "10870,2",
+            "Sell": "10870,2"
+          },
+          {
+            "Date": "23.10.2026",
+            "Code": "1",
+            "Buy": "10765,26",
+            "Sell": "10765,26"
+          },
+          {
+            "Date": "24.10.2026",
+            "Code": "1",
+            "Buy": "10482,37",
+            "Sell": "10482,37"
+          },
+          {
+            "Date": "27.10.2026",
+            "Code": "1",
+            "Buy": "10385,78",
+            "Sell": "10385,78"
+          },
+          {
+            "Date": "28.10.2026",
+            "Code": "1",
+            "Buy": "10417,84",
+            "Sell": "10417,84"
+          },
+          {
+            "Date": "29.10.2026",
+            "Code": "1",
+            "Buy": "10548,5",
+            "Sell": "10548,5"
+          },
+          {
+            "Date": "30.10.2026",
+            "Code": "1",
+            "Buy": "10484,12",
+            "Sell": "10484,12"
+          },
+          {
+            "Date": "31.10.2026",
+            "Code": "1",
+            "Buy": "10428,02",
+            "Sell": "10428,02"
+          },
+          {
+            "Date": "03.11.2026",
+            "Code": "1",
+            "Buy": "10187,57",
+            "Sell": "10187,57"
+          },
+          {
+            "Date": "04.11.2026",
+            "Code": "1",
+            "Buy": "10385,48",
+            "Sell": "10385,48"
+          },
+          {
+            "Date": "06.11.2026",
+            "Code": "1",
+            "Buy": "10618,44",
+            "Sell": "10618,44"
+          },
+          {
+            "Date": "07.11.2026",
+            "Code": "1",
+            "Buy": "10861,28",
+            "Sell": "10861,28"
+          },
+          {
+            "Date": "10.11.2026",
+            "Code": "1",
+            "Buy": "10774,32",
+            "Sell": "10774,32"
+          },
+          {
+            "Date": "11.11.2026",
+            "Code": "1",
+            "Buy": "10926,51",
+            "Sell": "10926,51"
+          },
+          {
+            "Date": "12.11.2026",
+            "Code": "1",
+            "Buy": "10765,81",
+            "Sell": "10765,81"
+          },
+          {
+            "Date": "13.11.2026",
+            "Code": "1",
+            "Buy": "10708,86",
+            "Sell": "10708,86"
+          },
+          {
+            "Date": "14.11.2026",
+            "Code": "1",
+            "Buy": "10222,1",
+            "Sell": "10222,1"
+          },
+          {
+            "Date": "17.11.2026",
+            "Code": "1",
+            "Buy": "10322,01",
+            "Sell": "10322,01"
+          },
+          {
+            "Date": "18.11.2026",
+            "Code": "1",
+            "Buy": "10280,93",
+            "Sell": "10280,93"
+          },
+          {
+            "Date": "19.11.2026",
+            "Code": "1",
+            "Buy": "10199,63",
+            "Sell": "10199,63"
+          },
+          {
+            "Date": "20.11.2026",
+            "Code": "1",
+            "Buy": "9902,42",
+            "Sell": "9902,42"
+          },
+          {
+            "Date": "21.11.2026",
+            "Code": "1",
+            "Buy": "9802,37",
+            "Sell": "9802,37"
+          },
+          {
+            "Date": "24.11.2026",
+            "Code": "1",
+            "Buy": "9428,35",
+            "Sell": "9428,35"
+          },
+          {
+            "Date": "25.11.2026",
+            "Code": "1",
+            "Buy": "9688,6",
+            "Sell": "9688,6"
+          },
+          {
+            "Date": "26.11.2026",
+            "Code": "1",
+            "Buy": "9589,31",
+            "Sell": "9589,31"
+          },
+          {
+            "Date": "27.11.2026",
+            "Code": "1",
+            "Buy": "9152,64",
+            "Sell": "9152,64"
+          },
+          {
+            "Date": "28.11.2026",
+            "Code": "1",
+            "Buy": "9466,7",
+            "Sell": "9466,7"
+          },
+          {
+            "Date": "01.12.2026",
+            "Code": "1",
+            "Buy": "9624,99",
+            "Sell": "9624,99"
+          },
+          {
+            "Date": "02.12.2026",
+            "Code": "1",
+            "Buy": "9753,47",
+            "Sell": "9753,47"
+          },
+          {
+            "Date": "03.12.2026",
+            "Code": "1",
+            "Buy": "9696,2",
+            "Sell": "9696,2"
+          },
+          {
+            "Date": "04.12.2026",
+            "Code": "1",
+            "Buy": "9737,7",
+            "Sell": "9737,7"
+          },
+          {
+            "Date": "05.12.2026",
+            "Code": "1",
+            "Buy": "10092,85",
+            "Sell": "10092,85"
+          },
+          {
+            "Date": "08.12.2026",
+            "Code": "1",
+            "Buy": "9971,77",
+            "Sell": "9971,77"
+          },
+          {
+            "Date": "09.12.2026",
+            "Code": "1",
+            "Buy": "10192,08",
+            "Sell": "10192,08"
+          },
+          {
+            "Date": "10.12.2026",
+            "Code": "1",
+            "Buy": "10081,75",
+            "Sell": "10081,75"
+          },
+          {
+            "Date": "11.12.2026",
+            "Code": "1",
+            "Buy": "10089,56",
+            "Sell": "10089,56"
+          },
+          {
+            "Date": "12.12.2026",
+            "Code": "1",
+            "Buy": "9964,07",
+            "Sell": "9964,07"
+          },
+          {
+            "Date": "15.12.2026",
+            "Code": "1",
+            "Buy": "9907,99",
+            "Sell": "9907,99"
+          },
+          {
+            "Date": "16.12.2026",
+            "Code": "1",
+            "Buy": "9867,44",
+            "Sell": "9867,44"
+          },
+          {
+            "Date": "17.12.2026",
+            "Code": "1",
+            "Buy": "9947,95",
+            "Sell": "9947,95"
+          },
+          {
+            "Date": "18.12.2026",
+            "Code": "1",
+            "Buy": "9730,69",
+            "Sell": "9730,69"
+          },
+          {
+            "Date": "19.12.2026",
+            "Code": "1",
+            "Buy": "9822,56",
+            "Sell": "9822,56"
+          }
+        ],
+        "ruonia": [
+          {
+            "Дата ставки": "21.10.2026",
+            "Ставка RUONIA, % годовых": "14,01",
+            "Объем сделок RUONIA, млрд руб.": "759,95",
+            "Количество сделок, ед.": "64",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "20",
+            "Минимальная процентная ставка, % годовых": "13,75",
+            "25-й процентиль по процентным ставкам, % годовых": "13,94",
+            "75-й процентиль по процентным ставкам, % годовых": "14,11",
+            "Максимальная процентная ставка, % годовых": "14,45",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "22.10.2026",
+            "ruoniaDate": "21.10.2026",
+            "ruoniaRate": "14,01",
+            "ruoniaVolume": "759,95",
+            "ruoniaTrades": "64",
+            "ruoniaMin": "20",
+            "ruoniaMax": "13,75",
+            "ruoniaP25": "13,94",
+            "ruoniaP75": "14,11",
+            "ruoniaPubDate": "14,45"
+          },
+          {
+            "Дата ставки": "22.10.2026",
+            "Ставка RUONIA, % годовых": "14,20",
+            "Объем сделок RUONIA, млрд руб.": "677,75",
+            "Количество сделок, ед.": "54",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "19",
+            "Минимальная процентная ставка, % годовых": "14,00",
+            "25-й процентиль по процентным ставкам, % годовых": "14,05",
+            "75-й процентиль по процентным ставкам, % годовых": "14,30",
+            "Максимальная процентная ставка, % годовых": "14,45",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "23.10.2026",
+            "ruoniaDate": "22.10.2026",
+            "ruoniaRate": "14,20",
+            "ruoniaVolume": "677,75",
+            "ruoniaTrades": "54",
+            "ruoniaMin": "19",
+            "ruoniaMax": "14,00",
+            "ruoniaP25": "14,05",
+            "ruoniaP75": "14,30",
+            "ruoniaPubDate": "14,45"
+          },
+          {
+            "Дата ставки": "23.10.2026",
+            "Ставка RUONIA, % годовых": "14,09",
+            "Объем сделок RUONIA, млрд руб.": "719,64",
+            "Количество сделок, ед.": "65",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "21",
+            "Минимальная процентная ставка, % годовых": "13,75",
+            "25-й процентиль по процентным ставкам, % годовых": "14,00",
+            "75-й процентиль по процентным ставкам, % годовых": "14,15",
+            "Максимальная процентная ставка, % годовых": "14,30",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "26.10.2026",
+            "ruoniaDate": "23.10.2026",
+            "ruoniaRate": "14,09",
+            "ruoniaVolume": "719,64",
+            "ruoniaTrades": "65",
+            "ruoniaMin": "21",
+            "ruoniaMax": "13,75",
+            "ruoniaP25": "14,00",
+            "ruoniaP75": "14,15",
+            "ruoniaPubDate": "14,30"
+          },
+          {
+            "Дата ставки": "26.10.2026",
+            "Ставка RUONIA, % годовых": "14,04",
+            "Объем сделок RUONIA, млрд руб.": "810,27",
+            "Количество сделок, ед.": "69",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "17",
+            "Минимальная процентная ставка, % годовых": "13,85",
+            "25-й процентиль по процентным ставкам, % годовых": "14,00",
+            "75-й процентиль по процентным ставкам, % годовых": "14,10",
+            "Максимальная процентная ставка, % годовых": "14,25",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "27.10.2026",
+            "ruoniaDate": "26.10.2026",
+            "ruoniaRate": "14,04",
+            "ruoniaVolume": "810,27",
+            "ruoniaTrades": "69",
+            "ruoniaMin": "17",
+            "ruoniaMax": "13,85",
+            "ruoniaP25": "14,00",
+            "ruoniaP75": "14,10",
+            "ruoniaPubDate": "14,25"
+          },
+          {
+            "Дата ставки": "27.10.2026",
+            "Ставка RUONIA, % годовых": "14,04",
+            "Объем сделок RUONIA, млрд руб.": "736,09",
+            "Количество сделок, ед.": "59",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "20",
+            "Минимальная процентная ставка, % годовых": "13,80",
+            "25-й процентиль по процентным ставкам, % годовых": "14,00",
+            "75-й процентиль по процентным ставкам, % годовых": "14,10",
+            "Максимальная процентная ставка, % годовых": "14,20",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "28.10.2026",
+            "ruoniaDate": "27.10.2026",
+            "ruoniaRate": "14,04",
+            "ruoniaVolume": "736,09",
+            "ruoniaTrades": "59",
+            "ruoniaMin": "20",
+            "ruoniaMax": "13,80",
+            "ruoniaP25": "14,00",
+            "ruoniaP75": "14,10",
+            "ruoniaPubDate": "14,20"
+          },
+          {
+            "Дата ставки": "28.10.2026",
+            "Ставка RUONIA, % годовых": "14,09",
+            "Объем сделок RUONIA, млрд руб.": "992,86",
+            "Количество сделок, ед.": "87",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "22",
+            "Минимальная процентная ставка, % годовых": "13,75",
+            "25-й процентиль по процентным ставкам, % годовых": "14,00",
+            "75-й процентиль по процентным ставкам, % годовых": "14,10",
+            "Максимальная процентная ставка, % годовых": "14,25",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "29.10.2026",
+            "ruoniaDate": "28.10.2026",
+            "ruoniaRate": "14,09",
+            "ruoniaVolume": "992,86",
+            "ruoniaTrades": "87",
+            "ruoniaMin": "22",
+            "ruoniaMax": "13,75",
+            "ruoniaP25": "14,00",
+            "ruoniaP75": "14,10",
+            "ruoniaPubDate": "14,25"
+          },
+          {
+            "Дата ставки": "29.10.2026",
+            "Ставка RUONIA, % годовых": "14,05",
+            "Объем сделок RUONIA, млрд руб.": "970,20",
+            "Количество сделок, ед.": "80",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "21",
+            "Минимальная процентная ставка, % годовых": "13,80",
+            "25-й процентиль по процентным ставкам, % годовых": "14,00",
+            "75-й процентиль по процентным ставкам, % годовых": "14,15",
+            "Максимальная процентная ставка, % годовых": "14,25",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "30.10.2026",
+            "ruoniaDate": "29.10.2026",
+            "ruoniaRate": "14,05",
+            "ruoniaVolume": "970,20",
+            "ruoniaTrades": "80",
+            "ruoniaMin": "21",
+            "ruoniaMax": "13,80",
+            "ruoniaP25": "14,00",
+            "ruoniaP75": "14,15",
+            "ruoniaPubDate": "14,25"
+          },
+          {
+            "Дата ставки": "30.10.2026",
+            "Ставка RUONIA, % годовых": "14,12",
+            "Объем сделок RUONIA, млрд руб.": "799,98",
+            "Количество сделок, ед.": "78",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "22",
+            "Минимальная процентная ставка, % годовых": "13,80",
+            "25-й процентиль по процентным ставкам, % годовых": "14,00",
+            "75-й процентиль по процентным ставкам, % годовых": "14,20",
+            "Максимальная процентная ставка, % годовых": "14,40",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "02.11.2026",
+            "ruoniaDate": "30.10.2026",
+            "ruoniaRate": "14,12",
+            "ruoniaVolume": "799,98",
+            "ruoniaTrades": "78",
+            "ruoniaMin": "22",
+            "ruoniaMax": "13,80",
+            "ruoniaP25": "14,00",
+            "ruoniaP75": "14,20",
+            "ruoniaPubDate": "14,40"
+          },
+          {
+            "Дата ставки": "02.11.2026",
+            "Ставка RUONIA, % годовых": "14,06",
+            "Объем сделок RUONIA, млрд руб.": "875,75",
+            "Количество сделок, ед.": "67",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "17",
+            "Минимальная процентная ставка, % годовых": "13,75",
+            "25-й процентиль по процентным ставкам, % годовых": "13,95",
+            "75-й процентиль по процентным ставкам, % годовых": "14,15",
+            "Максимальная процентная ставка, % годовых": "14,20",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "03.11.2026",
+            "ruoniaDate": "02.11.2026",
+            "ruoniaRate": "14,06",
+            "ruoniaVolume": "875,75",
+            "ruoniaTrades": "67",
+            "ruoniaMin": "17",
+            "ruoniaMax": "13,75",
+            "ruoniaP25": "13,95",
+            "ruoniaP75": "14,15",
+            "ruoniaPubDate": "14,20"
+          },
+          {
+            "Дата ставки": "03.11.2026",
+            "Ставка RUONIA, % годовых": "13,92",
+            "Объем сделок RUONIA, млрд руб.": "908,85",
+            "Количество сделок, ед.": "83",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "20",
+            "Минимальная процентная ставка, % годовых": "13,50",
+            "25-й процентиль по процентным ставкам, % годовых": "13,75",
+            "75-й процентиль по процентным ставкам, % годовых": "13,95",
+            "Максимальная процентная ставка, % годовых": "14,10",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "05.11.2026",
+            "ruoniaDate": "03.11.2026",
+            "ruoniaRate": "13,92",
+            "ruoniaVolume": "908,85",
+            "ruoniaTrades": "83",
+            "ruoniaMin": "20",
+            "ruoniaMax": "13,50",
+            "ruoniaP25": "13,75",
+            "ruoniaP75": "13,95",
+            "ruoniaPubDate": "14,10"
+          },
+          {
+            "Дата ставки": "05.11.2026",
+            "Ставка RUONIA, % годовых": "13,78",
+            "Объем сделок RUONIA, млрд руб.": "979,65",
+            "Количество сделок, ед.": "78",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "20",
+            "Минимальная процентная ставка, % годовых": "13,55",
+            "25-й процентиль по процентным ставкам, % годовых": "13,70",
+            "75-й процентиль по процентным ставкам, % годовых": "13,85",
+            "Максимальная процентная ставка, % годовых": "14,00",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "06.11.2026",
+            "ruoniaDate": "05.11.2026",
+            "ruoniaRate": "13,78",
+            "ruoniaVolume": "979,65",
+            "ruoniaTrades": "78",
+            "ruoniaMin": "20",
+            "ruoniaMax": "13,55",
+            "ruoniaP25": "13,70",
+            "ruoniaP75": "13,85",
+            "ruoniaPubDate": "14,00"
+          },
+          {
+            "Дата ставки": "06.11.2026",
+            "Ставка RUONIA, % годовых": "13,72",
+            "Объем сделок RUONIA, млрд руб.": "993,55",
+            "Количество сделок, ед.": "89",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "22",
+            "Минимальная процентная ставка, % годовых": "13,25",
+            "25-й процентиль по процентным ставкам, % годовых": "13,55",
+            "75-й процентиль по процентным ставкам, % годовых": "13,75",
+            "Максимальная процентная ставка, % годовых": "13,80",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "09.11.2026",
+            "ruoniaDate": "06.11.2026",
+            "ruoniaRate": "13,72",
+            "ruoniaVolume": "993,55",
+            "ruoniaTrades": "89",
+            "ruoniaMin": "22",
+            "ruoniaMax": "13,25",
+            "ruoniaP25": "13,55",
+            "ruoniaP75": "13,75",
+            "ruoniaPubDate": "13,80"
+          },
+          {
+            "Дата ставки": "09.11.2026",
+            "Ставка RUONIA, % годовых": "13,93",
+            "Объем сделок RUONIA, млрд руб.": "817,38",
+            "Количество сделок, ед.": "78",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "20",
+            "Минимальная процентная ставка, % годовых": "13,65",
+            "25-й процентиль по процентным ставкам, % годовых": "13,80",
+            "75-й процентиль по процентным ставкам, % годовых": "14,00",
+            "Максимальная процентная ставка, % годовых": "14,10",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "10.11.2026",
+            "ruoniaDate": "09.11.2026",
+            "ruoniaRate": "13,93",
+            "ruoniaVolume": "817,38",
+            "ruoniaTrades": "78",
+            "ruoniaMin": "20",
+            "ruoniaMax": "13,65",
+            "ruoniaP25": "13,80",
+            "ruoniaP75": "14,00",
+            "ruoniaPubDate": "14,10"
+          },
+          {
+            "Дата ставки": "10.11.2026",
+            "Ставка RUONIA, % годовых": "13,81",
+            "Объем сделок RUONIA, млрд руб.": "1 128,91",
+            "Количество сделок, ед.": "99",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "24",
+            "Минимальная процентная ставка, % годовых": "13,10",
+            "25-й процентиль по процентным ставкам, % годовых": "13,50",
+            "75-й процентиль по процентным ставкам, % годовых": "13,90",
+            "Максимальная процентная ставка, % годовых": "14,00",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "11.11.2026",
+            "ruoniaDate": "10.11.2026",
+            "ruoniaRate": "13,81",
+            "ruoniaVolume": "1 128,91",
+            "ruoniaTrades": "99",
+            "ruoniaMin": "24",
+            "ruoniaMax": "13,10",
+            "ruoniaP25": "13,50",
+            "ruoniaP75": "13,90",
+            "ruoniaPubDate": "14,00"
+          },
+          {
+            "Дата ставки": "11.11.2026",
+            "Ставка RUONIA, % годовых": "13,92",
+            "Объем сделок RUONIA, млрд руб.": "886,73",
+            "Количество сделок, ед.": "77",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "25",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,75",
+            "75-й процентиль по процентным ставкам, % годовых": "13,95",
+            "Максимальная процентная ставка, % годовых": "14,05",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "12.11.2026",
+            "ruoniaDate": "11.11.2026",
+            "ruoniaRate": "13,92",
+            "ruoniaVolume": "886,73",
+            "ruoniaTrades": "77",
+            "ruoniaMin": "25",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,75",
+            "ruoniaP75": "13,95",
+            "ruoniaPubDate": "14,05"
+          },
+          {
+            "Дата ставки": "12.11.2026",
+            "Ставка RUONIA, % годовых": "13,92",
+            "Объем сделок RUONIA, млрд руб.": "987,57",
+            "Количество сделок, ед.": "84",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "25",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,70",
+            "75-й процентиль по процентным ставкам, % годовых": "13,91",
+            "Максимальная процентная ставка, % годовых": "14,35",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "13.11.2026",
+            "ruoniaDate": "12.11.2026",
+            "ruoniaRate": "13,92",
+            "ruoniaVolume": "987,57",
+            "ruoniaTrades": "84",
+            "ruoniaMin": "25",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,70",
+            "ruoniaP75": "13,91",
+            "ruoniaPubDate": "14,35"
+          },
+          {
+            "Дата ставки": "13.11.2026",
+            "Ставка RUONIA, % годовых": "13,95",
+            "Объем сделок RUONIA, млрд руб.": "1 008,21",
+            "Количество сделок, ед.": "85",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "24",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,85",
+            "75-й процентиль по процентным ставкам, % годовых": "14,00",
+            "Максимальная процентная ставка, % годовых": "14,00",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "16.11.2026",
+            "ruoniaDate": "13.11.2026",
+            "ruoniaRate": "13,95",
+            "ruoniaVolume": "1 008,21",
+            "ruoniaTrades": "85",
+            "ruoniaMin": "24",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,85",
+            "ruoniaP75": "14,00",
+            "ruoniaPubDate": "14,00"
+          },
+          {
+            "Дата ставки": "16.11.2026",
+            "Ставка RUONIA, % годовых": "13,88",
+            "Объем сделок RUONIA, млрд руб.": "872,90",
+            "Количество сделок, ед.": "78",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "23",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,80",
+            "75-й процентиль по процентным ставкам, % годовых": "13,90",
+            "Максимальная процентная ставка, % годовых": "14,00",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "17.11.2026",
+            "ruoniaDate": "16.11.2026",
+            "ruoniaRate": "13,88",
+            "ruoniaVolume": "872,90",
+            "ruoniaTrades": "78",
+            "ruoniaMin": "23",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,80",
+            "ruoniaP75": "13,90",
+            "ruoniaPubDate": "14,00"
+          },
+          {
+            "Дата ставки": "17.11.2026",
+            "Ставка RUONIA, % годовых": "13,89",
+            "Объем сделок RUONIA, млрд руб.": "970,61",
+            "Количество сделок, ед.": "86",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "22",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,80",
+            "75-й процентиль по процентным ставкам, % годовых": "13,90",
+            "Максимальная процентная ставка, % годовых": "14,00",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "18.11.2026",
+            "ruoniaDate": "17.11.2026",
+            "ruoniaRate": "13,89",
+            "ruoniaVolume": "970,61",
+            "ruoniaTrades": "86",
+            "ruoniaMin": "22",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,80",
+            "ruoniaP75": "13,90",
+            "ruoniaPubDate": "14,00"
+          },
+          {
+            "Дата ставки": "18.11.2026",
+            "Ставка RUONIA, % годовых": "13,96",
+            "Объем сделок RUONIA, млрд руб.": "852,83",
+            "Количество сделок, ед.": "77",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "23",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,80",
+            "75-й процентиль по процентным ставкам, % годовых": "14,00",
+            "Максимальная процентная ставка, % годовых": "14,05",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "19.11.2026",
+            "ruoniaDate": "18.11.2026",
+            "ruoniaRate": "13,96",
+            "ruoniaVolume": "852,83",
+            "ruoniaTrades": "77",
+            "ruoniaMin": "23",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,80",
+            "ruoniaP75": "14,00",
+            "ruoniaPubDate": "14,05"
+          },
+          {
+            "Дата ставки": "19.11.2026",
+            "Ставка RUONIA, % годовых": "14,00",
+            "Объем сделок RUONIA, млрд руб.": "941,42",
+            "Количество сделок, ед.": "84",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "23",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,85",
+            "75-й процентиль по процентным ставкам, % годовых": "14,10",
+            "Максимальная процентная ставка, % годовых": "14,20",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "20.11.2026",
+            "ruoniaDate": "19.11.2026",
+            "ruoniaRate": "14,00",
+            "ruoniaVolume": "941,42",
+            "ruoniaTrades": "84",
+            "ruoniaMin": "23",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,85",
+            "ruoniaP75": "14,10",
+            "ruoniaPubDate": "14,20"
+          },
+          {
+            "Дата ставки": "20.11.2026",
+            "Ставка RUONIA, % годовых": "14,07",
+            "Объем сделок RUONIA, млрд руб.": "940,86",
+            "Количество сделок, ед.": "82",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "23",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,90",
+            "75-й процентиль по процентным ставкам, % годовых": "14,10",
+            "Максимальная процентная ставка, % годовых": "14,15",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "23.11.2026",
+            "ruoniaDate": "20.11.2026",
+            "ruoniaRate": "14,07",
+            "ruoniaVolume": "940,86",
+            "ruoniaTrades": "82",
+            "ruoniaMin": "23",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,90",
+            "ruoniaP75": "14,10",
+            "ruoniaPubDate": "14,15"
+          },
+          {
+            "Дата ставки": "23.11.2026",
+            "Ставка RUONIA, % годовых": "13,99",
+            "Объем сделок RUONIA, млрд руб.": "933,14",
+            "Количество сделок, ед.": "83",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "21",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,95",
+            "75-й процентиль по процентным ставкам, % годовых": "14,00",
+            "Максимальная процентная ставка, % годовых": "14,15",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "24.11.2026",
+            "ruoniaDate": "23.11.2026",
+            "ruoniaRate": "13,99",
+            "ruoniaVolume": "933,14",
+            "ruoniaTrades": "83",
+            "ruoniaMin": "21",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,95",
+            "ruoniaP75": "14,00",
+            "ruoniaPubDate": "14,15"
+          },
+          {
+            "Дата ставки": "24.11.2026",
+            "Ставка RUONIA, % годовых": "13,99",
+            "Объем сделок RUONIA, млрд руб.": "1 084,12",
+            "Количество сделок, ед.": "90",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "23",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,90",
+            "75-й процентиль по процентным ставкам, % годовых": "14,05",
+            "Максимальная процентная ставка, % годовых": "14,20",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "25.11.2026",
+            "ruoniaDate": "24.11.2026",
+            "ruoniaRate": "13,99",
+            "ruoniaVolume": "1 084,12",
+            "ruoniaTrades": "90",
+            "ruoniaMin": "23",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,90",
+            "ruoniaP75": "14,05",
+            "ruoniaPubDate": "14,20"
+          },
+          {
+            "Дата ставки": "25.11.2026",
+            "Ставка RUONIA, % годовых": "14,01",
+            "Объем сделок RUONIA, млрд руб.": "1 075,59",
+            "Количество сделок, ед.": "89",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "25",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,90",
+            "75-й процентиль по процентным ставкам, % годовых": "14,05",
+            "Максимальная процентная ставка, % годовых": "14,20",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "26.11.2026",
+            "ruoniaDate": "25.11.2026",
+            "ruoniaRate": "14,01",
+            "ruoniaVolume": "1 075,59",
+            "ruoniaTrades": "89",
+            "ruoniaMin": "25",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,90",
+            "ruoniaP75": "14,05",
+            "ruoniaPubDate": "14,20"
+          },
+          {
+            "Дата ставки": "26.11.2026",
+            "Ставка RUONIA, % годовых": "13,99",
+            "Объем сделок RUONIA, млрд руб.": "1 011,22",
+            "Количество сделок, ед.": "84",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "25",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,90",
+            "75-й процентиль по процентным ставкам, % годовых": "14,05",
+            "Максимальная процентная ставка, % годовых": "14,15",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "27.11.2026",
+            "ruoniaDate": "26.11.2026",
+            "ruoniaRate": "13,99",
+            "ruoniaVolume": "1 011,22",
+            "ruoniaTrades": "84",
+            "ruoniaMin": "25",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,90",
+            "ruoniaP75": "14,05",
+            "ruoniaPubDate": "14,15"
+          },
+          {
+            "Дата ставки": "27.11.2026",
+            "Ставка RUONIA, % годовых": "14,05",
+            "Объем сделок RUONIA, млрд руб.": "944,26",
+            "Количество сделок, ед.": "81",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "23",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,95",
+            "75-й процентиль по процентным ставкам, % годовых": "14,10",
+            "Максимальная процентная ставка, % годовых": "14,15",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "30.11.2026",
+            "ruoniaDate": "27.11.2026",
+            "ruoniaRate": "14,05",
+            "ruoniaVolume": "944,26",
+            "ruoniaTrades": "81",
+            "ruoniaMin": "23",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,95",
+            "ruoniaP75": "14,10",
+            "ruoniaPubDate": "14,15"
+          },
+          {
+            "Дата ставки": "30.11.2026",
+            "Ставка RUONIA, % годовых": "14,15",
+            "Объем сделок RUONIA, млрд руб.": "920,50",
+            "Количество сделок, ед.": "77",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "22",
+            "Минимальная процентная ставка, % годовых": "13,85",
+            "25-й процентиль по процентным ставкам, % годовых": "14,10",
+            "75-й процентиль по процентным ставкам, % годовых": "14,25",
+            "Максимальная процентная ставка, % годовых": "14,40",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "01.12.2026",
+            "ruoniaDate": "30.11.2026",
+            "ruoniaRate": "14,15",
+            "ruoniaVolume": "920,50",
+            "ruoniaTrades": "77",
+            "ruoniaMin": "22",
+            "ruoniaMax": "13,85",
+            "ruoniaP25": "14,10",
+            "ruoniaP75": "14,25",
+            "ruoniaPubDate": "14,40"
+          },
+          {
+            "Дата ставки": "01.12.2026",
+            "Ставка RUONIA, % годовых": "14,09",
+            "Объем сделок RUONIA, млрд руб.": "1 149,98",
+            "Количество сделок, ед.": "96",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "24",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,95",
+            "75-й процентиль по процентным ставкам, % годовых": "14,15",
+            "Максимальная процентная ставка, % годовых": "14,30",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "02.12.2026",
+            "ruoniaDate": "01.12.2026",
+            "ruoniaRate": "14,09",
+            "ruoniaVolume": "1 149,98",
+            "ruoniaTrades": "96",
+            "ruoniaMin": "24",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,95",
+            "ruoniaP75": "14,15",
+            "ruoniaPubDate": "14,30"
+          },
+          {
+            "Дата ставки": "02.12.2026",
+            "Ставка RUONIA, % годовых": "13,93",
+            "Объем сделок RUONIA, млрд руб.": "1 142,21",
+            "Количество сделок, ед.": "93",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "25",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,80",
+            "75-й процентиль по процентным ставкам, % годовых": "14,00",
+            "Максимальная процентная ставка, % годовых": "14,15",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "03.12.2026",
+            "ruoniaDate": "02.12.2026",
+            "ruoniaRate": "13,93",
+            "ruoniaVolume": "1 142,21",
+            "ruoniaTrades": "93",
+            "ruoniaMin": "25",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,80",
+            "ruoniaP75": "14,00",
+            "ruoniaPubDate": "14,15"
+          },
+          {
+            "Дата ставки": "03.12.2026",
+            "Ставка RUONIA, % годовых": "13,76",
+            "Объем сделок RUONIA, млрд руб.": "990,56",
+            "Количество сделок, ед.": "87",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "27",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,70",
+            "75-й процентиль по процентным ставкам, % годовых": "13,85",
+            "Максимальная процентная ставка, % годовых": "14,00",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "04.12.2026",
+            "ruoniaDate": "03.12.2026",
+            "ruoniaRate": "13,76",
+            "ruoniaVolume": "990,56",
+            "ruoniaTrades": "87",
+            "ruoniaMin": "27",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,70",
+            "ruoniaP75": "13,85",
+            "ruoniaPubDate": "14,00"
+          },
+          {
+            "Дата ставки": "04.12.2026",
+            "Ставка RUONIA, % годовых": "13,94",
+            "Объем сделок RUONIA, млрд руб.": "940,73",
+            "Количество сделок, ед.": "83",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "26",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,78",
+            "75-й процентиль по процентным ставкам, % годовых": "13,95",
+            "Максимальная процентная ставка, % годовых": "14,10",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "07.12.2026",
+            "ruoniaDate": "04.12.2026",
+            "ruoniaRate": "13,94",
+            "ruoniaVolume": "940,73",
+            "ruoniaTrades": "83",
+            "ruoniaMin": "26",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,78",
+            "ruoniaP75": "13,95",
+            "ruoniaPubDate": "14,10"
+          },
+          {
+            "Дата ставки": "07.12.2026",
+            "Ставка RUONIA, % годовых": "13,81",
+            "Объем сделок RUONIA, млрд руб.": "1 186,48",
+            "Количество сделок, ед.": "93",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "24",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,70",
+            "75-й процентиль по процентным ставкам, % годовых": "13,85",
+            "Максимальная процентная ставка, % годовых": "14,00",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "08.12.2026",
+            "ruoniaDate": "07.12.2026",
+            "ruoniaRate": "13,81",
+            "ruoniaVolume": "1 186,48",
+            "ruoniaTrades": "93",
+            "ruoniaMin": "24",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,70",
+            "ruoniaP75": "13,85",
+            "ruoniaPubDate": "14,00"
+          },
+          {
+            "Дата ставки": "08.12.2026",
+            "Ставка RUONIA, % годовых": "13,72",
+            "Объем сделок RUONIA, млрд руб.": "1 212,49",
+            "Количество сделок, ед.": "101",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "25",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,50",
+            "75-й процентиль по процентным ставкам, % годовых": "13,75",
+            "Максимальная процентная ставка, % годовых": "13,90",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "09.12.2026",
+            "ruoniaDate": "08.12.2026",
+            "ruoniaRate": "13,72",
+            "ruoniaVolume": "1 212,49",
+            "ruoniaTrades": "101",
+            "ruoniaMin": "25",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,50",
+            "ruoniaP75": "13,75",
+            "ruoniaPubDate": "13,90"
+          },
+          {
+            "Дата ставки": "09.12.2026",
+            "Ставка RUONIA, % годовых": "13,95",
+            "Объем сделок RUONIA, млрд руб.": "1 182,84",
+            "Количество сделок, ед.": "96",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "24",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,80",
+            "75-й процентиль по процентным ставкам, % годовых": "14,00",
+            "Максимальная процентная ставка, % годовых": "14,10",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "10.12.2026",
+            "ruoniaDate": "09.12.2026",
+            "ruoniaRate": "13,95",
+            "ruoniaVolume": "1 182,84",
+            "ruoniaTrades": "96",
+            "ruoniaMin": "24",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,80",
+            "ruoniaP75": "14,00",
+            "ruoniaPubDate": "14,10"
+          },
+          {
+            "Дата ставки": "10.12.2026",
+            "Ставка RUONIA, % годовых": "14,08",
+            "Объем сделок RUONIA, млрд руб.": "970,82",
+            "Количество сделок, ед.": "88",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "26",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,90",
+            "75-й процентиль по процентным ставкам, % годовых": "14,15",
+            "Максимальная процентная ставка, % годовых": "14,30",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "11.12.2026",
+            "ruoniaDate": "10.12.2026",
+            "ruoniaRate": "14,08",
+            "ruoniaVolume": "970,82",
+            "ruoniaTrades": "88",
+            "ruoniaMin": "26",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,90",
+            "ruoniaP75": "14,15",
+            "ruoniaPubDate": "14,30"
+          },
+          {
+            "Дата ставки": "11.12.2026",
+            "Ставка RUONIA, % годовых": "14,17",
+            "Объем сделок RUONIA, млрд руб.": "1 225,81",
+            "Количество сделок, ед.": "101",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "24",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "14,00",
+            "75-й процентиль по процентным ставкам, % годовых": "14,20",
+            "Максимальная процентная ставка, % годовых": "14,35",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "14.12.2026",
+            "ruoniaDate": "11.12.2026",
+            "ruoniaRate": "14,17",
+            "ruoniaVolume": "1 225,81",
+            "ruoniaTrades": "101",
+            "ruoniaMin": "24",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "14,00",
+            "ruoniaP75": "14,20",
+            "ruoniaPubDate": "14,35"
+          },
+          {
+            "Дата ставки": "14.12.2026",
+            "Ставка RUONIA, % годовых": "14,14",
+            "Объем сделок RUONIA, млрд руб.": "1 371,72",
+            "Количество сделок, ед.": "108",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "25",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "14,00",
+            "75-й процентиль по процентным ставкам, % годовых": "14,15",
+            "Максимальная процентная ставка, % годовых": "14,30",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "15.12.2026",
+            "ruoniaDate": "14.12.2026",
+            "ruoniaRate": "14,14",
+            "ruoniaVolume": "1 371,72",
+            "ruoniaTrades": "108",
+            "ruoniaMin": "25",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "14,00",
+            "ruoniaP75": "14,15",
+            "ruoniaPubDate": "14,30"
+          },
+          {
+            "Дата ставки": "15.12.2026",
+            "Ставка RUONIA, % годовых": "14,16",
+            "Объем сделок RUONIA, млрд руб.": "1 316,39",
+            "Количество сделок, ед.": "112",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "27",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "14,00",
+            "75-й процентиль по процентным ставкам, % годовых": "14,20",
+            "Максимальная процентная ставка, % годовых": "14,30",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "16.12.2026",
+            "ruoniaDate": "15.12.2026",
+            "ruoniaRate": "14,16",
+            "ruoniaVolume": "1 316,39",
+            "ruoniaTrades": "112",
+            "ruoniaMin": "27",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "14,00",
+            "ruoniaP75": "14,20",
+            "ruoniaPubDate": "14,30"
+          },
+          {
+            "Дата ставки": "16.12.2026",
+            "Ставка RUONIA, % годовых": "13,95",
+            "Объем сделок RUONIA, млрд руб.": "1 222,70",
+            "Количество сделок, ед.": "98",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "26",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,81",
+            "75-й процентиль по процентным ставкам, % годовых": "14,00",
+            "Максимальная процентная ставка, % годовых": "14,10",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "17.12.2026",
+            "ruoniaDate": "16.12.2026",
+            "ruoniaRate": "13,95",
+            "ruoniaVolume": "1 222,70",
+            "ruoniaTrades": "98",
+            "ruoniaMin": "26",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,81",
+            "ruoniaP75": "14,00",
+            "ruoniaPubDate": "14,10"
+          },
+          {
+            "Дата ставки": "17.12.2026",
+            "Ставка RUONIA, % годовых": "13,87",
+            "Объем сделок RUONIA, млрд руб.": "1 377,33",
+            "Количество сделок, ед.": "108",
+            "Количество участников RUONIA, совершавших сделки в данный день, ед.": "26",
+            "Минимальная процентная ставка, % годовых": "12,80",
+            "25-й процентиль по процентным ставкам, % годовых": "13,80",
+            "75-й процентиль по процентным ставкам, % годовых": "13,90",
+            "Максимальная процентная ставка, % годовых": "14,05",
+            "Статус расчета": "Стандартный",
+            "Дата публикации": "18.12.2026",
+            "ruoniaDate": "17.12.2026",
+            "ruoniaRate": "13,87",
+            "ruoniaVolume": "1 377,33",
+            "ruoniaTrades": "108",
+            "ruoniaMin": "26",
+            "ruoniaMax": "12,80",
+            "ruoniaP25": "13,80",
+            "ruoniaP75": "13,90",
+            "ruoniaPubDate": "14,05"
+          }
+        ],
+        "key_rate": [
+          {
+            "Дата": "21.10.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "21.10.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "22.10.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "22.10.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "23.10.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "23.10.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "26.10.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "26.10.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "27.10.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "27.10.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "28.10.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "28.10.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "29.10.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "29.10.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "30.10.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "30.10.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "02.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "02.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "03.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "03.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "05.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "05.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "06.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "06.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "09.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "09.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "10.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "10.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "11.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "11.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "12.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "12.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "13.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "13.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "16.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "16.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "17.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "17.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "18.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "18.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "19.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "19.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "20.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "20.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "23.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "23.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "24.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "24.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "25.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "25.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "26.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "26.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "27.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "27.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "30.11.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "30.11.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "01.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "01.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "02.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "02.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "03.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "03.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "04.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "04.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "07.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "07.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "08.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "08.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "09.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "09.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "10.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "10.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "11.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "11.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "14.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "14.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "15.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "15.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "16.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "16.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "17.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "17.12.2026",
+            "KeyRate": "14,00"
+          },
+          {
+            "Дата": "18.12.2026",
+            "Ставка": "14,00",
+            "EffectiveDate": "18.12.2026",
+            "KeyRate": "14,00"
+          }
+        ]
+      },
+      "components": {
+        "currencies": {
+          "status": "ok",
+          "error": null
+        },
+        "gold": {
+          "status": "ok",
+          "error": null
+        },
+        "ruonia": {
+          "status": "ok",
+          "error": null
+        },
+        "key_rate": {
+          "status": "ok",
+          "error": null
+        }
       }
     },
     "calendar": {
-      "status": "pending",
-      "last_success": null,
+      "status": "ok",
+      "last_success": "2026-12-20T16:23:36+03:00",
       "error": null,
       "data": {
-        "years": {}
+        "years": {
+          "2026": [
+            "2026-01-01",
+            "2026-01-02",
+            "2026-01-03",
+            "2026-01-04",
+            "2026-01-05",
+            "2026-01-06",
+            "2026-01-07",
+            "2026-01-08",
+            "2026-01-09",
+            "2026-01-10",
+            "2026-01-11",
+            "2026-01-17",
+            "2026-01-18",
+            "2026-01-24",
+            "2026-01-25",
+            "2026-01-31",
+            "2026-02-01",
+            "2026-02-07",
+            "2026-02-08",
+            "2026-02-14",
+            "2026-02-15",
+            "2026-02-21",
+            "2026-02-22",
+            "2026-02-23",
+            "2026-02-28",
+            "2026-03-01",
+            "2026-03-07",
+            "2026-03-08",
+            "2026-03-09",
+            "2026-03-14",
+            "2026-03-15",
+            "2026-03-21",
+            "2026-03-22",
+            "2026-03-28",
+            "2026-03-29",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-11",
+            "2026-04-12",
+            "2026-04-18",
+            "2026-04-19",
+            "2026-04-25",
+            "2026-04-26",
+            "2026-05-01",
+            "2026-05-02",
+            "2026-05-03",
+            "2026-05-09",
+            "2026-05-10",
+            "2026-05-11",
+            "2026-05-16",
+            "2026-05-17",
+            "2026-05-23",
+            "2026-05-24",
+            "2026-05-30",
+            "2026-05-31",
+            "2026-06-06",
+            "2026-06-07",
+            "2026-06-12",
+            "2026-06-13",
+            "2026-06-14",
+            "2026-06-20",
+            "2026-06-21",
+            "2026-06-27",
+            "2026-06-28",
+            "2026-07-04",
+            "2026-07-05",
+            "2026-07-11",
+            "2026-07-12",
+            "2026-07-18",
+            "2026-07-19",
+            "2026-07-25",
+            "2026-07-26",
+            "2026-08-01",
+            "2026-08-02",
+            "2026-08-08",
+            "2026-08-09",
+            "2026-08-15",
+            "2026-08-16",
+            "2026-08-22",
+            "2026-08-23",
+            "2026-08-29",
+            "2026-08-30",
+            "2026-09-05",
+            "2026-09-06",
+            "2026-09-12",
+            "2026-09-13",
+            "2026-09-19",
+            "2026-09-20",
+            "2026-09-26",
+            "2026-09-27",
+            "2026-10-03",
+            "2026-10-04",
+            "2026-10-10",
+            "2026-10-11",
+            "2026-10-17",
+            "2026-10-18",
+            "2026-10-24",
+            "2026-10-25",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-04",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-21",
+            "2026-11-22",
+            "2026-11-28",
+            "2026-11-29",
+            "2026-12-05",
+            "2026-12-06",
+            "2026-12-12",
+            "2026-12-13",
+            "2026-12-19",
+            "2026-12-20",
+            "2026-12-26",
+            "2026-12-27",
+            "2026-12-31"
+          ]
+        }
       }
     }
-  },
-  "updated_at": null
+  }
 }
