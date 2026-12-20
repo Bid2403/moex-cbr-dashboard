@@ -47,9 +47,9 @@ CBR = "https://cbr.ru"
 CURRENCIES = {"USD": "R01235", "EUR": "R01239", "GBP": "R01035", "CNY": "R01375", "JPY": "R01820"}
 TICKERS = ("SBER", "AFLT", "DOMRF", "VTBR")
 
-# Резервные прокси-шлюзы из исходного HTML-приложения (обходят блокировку зарубежных IP GitHub Actions)
-GAS_EXEC_URL = "https://google.com"
+# Ваши реальные резервные прокси-шлюзы из исходного HTML-приложения
 WORKER_PROXY_URL = "https://workers.dev"
+GAS_EXEC_URL = "https://google.com"
 
 
 def _build_worker_proxy(target_url: str) -> str:
@@ -58,6 +58,7 @@ def _build_worker_proxy(target_url: str) -> str:
 
 def _build_gas_proxy(target_url: str) -> str:
     return f"{GAS_EXEC_URL}?url={urllib.parse.quote(target_url, safe='')}"
+
 
 
 PROXIES: list[tuple[str, Callable[[str], str]]] = [
@@ -90,11 +91,12 @@ def _validate_response_body(full_url: str, text: str) -> None:
     stripped = text.strip()
     if not stripped:
         raise ValueError("Получен пустой ответ от сервера")
+    # В _validate_response_body:
     if "Proxy Error" in stripped or "https://google.com" in stripped:
         raise ValueError(f"Ответ содержит страницу ошибки прокси: {stripped[:80]}")
-    # HTML ожидается только для страниц /hd_base/ ЦБ РФ
-    if "/hd_base/" not in full_url and stripped.lower().startswith("<!doctype"):
-        raise ValueError(f"Ожидался JSON/XML, но получен HTML: {stripped[:80]}")
+
+    # В request():
+    proxy_target = re.sub(r"^https://iss\.moex\.com", "http://moex.com", full_url, flags=re.IGNORECASE)
 
 
 def request(url: str, *, params: dict | None = None) -> requests.Response:
