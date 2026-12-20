@@ -3643,9 +3643,11 @@ function dbMoexRows(db, from, to) {
 
   const maxStockTradeDt = Array.from(stockMap.keys()).sort().at(-1) || null;
   const maxIndexEffDt = Array.from(indexMap.keys()).map(dt => shiftIsoDays(dt, 1)).sort().at(-1) || null;
-  const queryTo = to > getTodayIso() ? getTodayIso() : to;
-  const latestKnownDt = [maxStockTradeDt, maxIndexEffDt].filter(Boolean).sort().at(-1) || queryTo;
+  const todayIso = getTodayIso();
+  const queryTo = to > todayIso ? todayIso : to;
+  const latestKnownDt = [maxStockTradeDt, maxIndexEffDt, queryTo].filter(Boolean).sort().at(-1) || queryTo;
   const tableEndDt = latestKnownDt > to ? to : latestKnownDt;
+
 
   const safeFrom = shiftIsoDays(from, -14);
   if (safeFrom > tableEndDt) return [];
@@ -3667,16 +3669,14 @@ function dbMoexRows(db, from, to) {
     }
 
     if (dt >= from && dt <= tableEndDt) {
-      const allowStocks = !maxStockTradeDt || dt <= maxStockTradeDt;
-      const allowIndex = !maxIndexEffDt || dt <= maxIndexEffDt;
       series.push({
         date: dt,
         isOffDay: isRuHolidayOrWeekend(dt),
-        SBER: allowStocks ? lastKnown.SBER : null,
-        AFLT: allowStocks ? lastKnown.AFLT : null,
-        DOMRF: allowStocks ? lastKnown.DOMRF : null,
-        VTBR: allowStocks ? lastKnown.VTBR : null,
-        RUSFARCN1W: allowIndex ? lastKnown.RUSFARCN1W : null
+        SBER: lastKnown.SBER,
+        AFLT: lastKnown.AFLT,
+        DOMRF: lastKnown.DOMRF,
+        VTBR: lastKnown.VTBR,
+        RUSFARCN1W: lastKnown.RUSFARCN1W
       });
     }
   }
@@ -3765,10 +3765,12 @@ function dbCbrRows(db, from, to) {
 
   // Границы публикаций совпадают с исходной прямой загрузкой: не рисуем
   // будущие даты, для которых ещё нет ни одной опубликованной котировки.
+  const todayIso = getTodayIso();
+  const queryTo = to > todayIso ? todayIso : to;
   const maxCurDate = Object.values(curMaps).flatMap(map => Array.from(map.keys())).sort().at(-1) || null;
   const maxGoldDate = Array.from(goldMap.keys()).sort().at(-1) || null;
   const maxRuoniaEffDate = ruoniaList.map(x => x.effectiveDate).sort().at(-1) || null;
-  const maxDataDt = [maxCurDate, maxGoldDate, maxRuoniaEffDate].filter(Boolean).sort().at(-1) || to;
+  const maxDataDt = [maxCurDate, maxGoldDate, maxRuoniaEffDate, queryTo].filter(Boolean).sort().at(-1) || queryTo;
   const tableEndDt = maxDataDt > to ? to : maxDataDt;
   const safeFrom = shiftIsoDays(from, -14);
   const allDays = buildCalendarRange(safeFrom, tableEndDt);
@@ -3783,16 +3785,33 @@ function dbCbrRows(db, from, to) {
     if (dt < from || dt > tableEndDt) continue;
     result.push({
       date: dt, isOffDay: isRuHolidayOrWeekend(dt), keyRate: lastKey,
-      ruonia: !maxRuoniaEffDate || dt <= maxRuoniaEffDate ? lastRuonia : null,
-      USD: !maxCurDate || dt <= maxCurDate ? lastCur.USD : null,
-      EUR: !maxCurDate || dt <= maxCurDate ? lastCur.EUR : null,
-      GBP: !maxCurDate || dt <= maxCurDate ? lastCur.GBP : null,
-      CNY: !maxCurDate || dt <= maxCurDate ? lastCur.CNY : null,
-      JPY: !maxCurDate || dt <= maxCurDate ? lastCur.JPY : null,
-      gold: !maxGoldDate || dt <= maxGoldDate ? lastGold : null
+      ruonia: lastRuonia,
+      USD: lastCur.USD,
+      EUR: lastCur.EUR,
+      GBP: lastCur.GBP,
+      CNY: lastCur.CNY,
+      JPY: lastCur.JPY,
+      gold: lastGold
     });
   }
   return result;
+}
+/** Форматирует ISO-метку времени в читаемый московский формат «ДД.ММ.ГГГГ в ЧЧ:ММ (МСК)». */
+function formatMskDateTime(isoStr) {
+  if (!isoStr) return "время не указано";
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return String(isoStr);
+  try {
+    const parts = new Intl.DateTimeFormat("ru-RU", {
+      timeZone: "Europe/Moscow",
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit"
+    }).formatToParts(d);
+    const get = type => (parts.find(p => p.type === type) || {}).value || "";
+    return `${get("day")}.${get("month")}.${get("year")} в ${get("hour")}:${get("minute")} (МСК)`;
+  } catch (e) {
+    return String(isoStr);
+  }
 }
 
 /** Загружает JSON-базу с cache-busting; возвращает объект БД или сообщает об ошибке. */
@@ -3843,13 +3862,14 @@ async function loadAllFromDatabase(triggerBtn) {
     renderCbr();
     renderLastDealSummary(true);
     if (document.getElementById("tab-raw").classList.contains("active")) renderRawTab();
-    const updated = meta.updated_at || db.updated_at || "время не указано";
-    document.getElementById("subtitle").textContent = `Из БД • обновлено ${updated} (МСК)`;
+    const rawUpdated = meta.updated_at || db.updated_at || "";
+    const formattedUpdated = formatMskDateTime(rawUpdated);
+    document.getElementById("subtitle").textContent = `Из БД • обновлено ${formattedUpdated}`;
     setBadge("moexBadge", "ok", lastMoexTradeDate ? ("По " + fmtRuDate(lastMoexTradeDate)) : "GitHub JSON");
     setBadge("cbrBadge", "ok", lastFilledCbr ? ("По " + fmtRuDate(lastFilledCbr)) : "GitHub JSON");
     setBtnState(triggerBtn, "done", "✓ Загружено из БД");
     setFaviconState("done");
-    addNetLog("ok", "DB", `Загружена JSON-база; обновлено: ${updated}`);
+    addNetLog("ok", "DB", `Загружена JSON-база; обновлено: ${formattedUpdated}`);
     showActionToast("Данные загружены из JSON-базы", "ok");
     return true;
   } catch (error) {
