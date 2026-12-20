@@ -320,18 +320,21 @@
     }
 
 
-    /* Вкладки — липкая панель навигации без сплошной заливки фона вокруг кнопок */
+    /* Вкладки — липкая панель навигации с мягким матовым фоном, перекрывающим уезжающий контент */
     .header-tabs {
       position: sticky; top: var(--tabs-top, 82px); z-index: 105;
       display: flex; flex-wrap: wrap; gap: 8px; width: 100%;
-      padding: 6px 4px 8px 4px;
-      margin-bottom: 6px;
-      background: transparent;
-      pointer-events: none;
+      padding: 8px 4px 10px 4px;
+      margin-bottom: 4px;
+      background: rgba(238, 242, 246, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    html[data-theme="dark"] .header-tabs {
+      background: rgba(11, 17, 32, 0.88);
     }
     .header-tabs .tab-btn {
-      pointer-events: auto;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 	.tab-btn {
 	  position: relative;
@@ -487,7 +490,7 @@
     }
     #tab-summary > .section-card.summary > .sec-head {
       position: sticky;
-      top: calc(var(--sticky-top) + 6px);
+      top: var(--sticky-top);
       z-index: 82;
       background: var(--card);
       margin: -11px -18px 8px -18px;
@@ -498,7 +501,7 @@
 
     .section-card.collapsible:not(.collapsed) > .sec-head {
       position: sticky;
-      top: calc(var(--sticky-top) + 6px);
+      top: var(--sticky-top);
       z-index: 84;
       background: var(--card);
       margin: -18px -22px 10px -22px;
@@ -980,9 +983,14 @@
       .header-top p.sub { font-size: 0.72rem; }
       .header-tabs {
         position: sticky; top: 0; z-index: 105;
-        padding: 8px 0; gap: 6px; margin-bottom: 8px;
-        background: transparent;
+        padding: 8px 0; gap: 6px; margin-bottom: 6px;
+        background: rgba(238, 242, 246, 0.92);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         box-shadow: none;
+      }
+      html[data-theme="dark"] .header-tabs {
+        background: rgba(11, 17, 32, 0.92);
       }
       .header-tabs .tab-btn { flex: 1; justify-content: center; text-align: center; padding: 6px 8px; font-size: 0.79rem; }
 
