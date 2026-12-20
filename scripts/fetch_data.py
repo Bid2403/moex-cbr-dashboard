@@ -27,7 +27,8 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = ROOT / "data" / "market_data.json"
-START_DATE = date(2014, 1, 1)
+START_DATE = date(1992, 1, 1)
+CALENDAR_START_YEAR = 2004
 MOSCOW = ZoneInfo("Europe/Moscow")
 
 SESSION = requests.Session()
@@ -360,9 +361,36 @@ def load_database() -> dict[str, Any]:
         raise RuntimeError(f"Существующая база повреждена, отказ от перезаписи: {exc}") from exc
 
 
+def _collect_all_dates(obj: Any) -> list[str]:
+    """Рекурсивно собирает все ISO-даты YYYY-MM-DD из ветки источника."""
+    found: list[str] = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in ("TRADEDATE", "Date", "EffectiveDate", "ruoniaDate") and isinstance(v, str):
+                iso = date_key({k: v}, (k,))
+                if iso:
+                    found.append(iso)
+            else:
+                found.extend(_collect_all_dates(v))
+    elif isinstance(obj, list):
+        for item in obj:
+            found.extend(_collect_all_dates(item))
+    return found
+
+
 def source_is_empty(branch: dict[str, Any] | None) -> bool:
-    """Проверяет, пуста ли полезная data-ветка источника (не учитывая status/meta)."""
-    return not bool((branch or {}).get("data"))
+    """Проверяет, пуста ли база или в ней отсутствует полный архив."""
+    data = (branch or {}).get("data")
+    if not data:
+        return True
+    if isinstance(data, dict) and "years" in data:
+        return str(CALENDAR_START_YEAR) not in (data.get("years") or {})
+    dates = _collect_all_dates(data)
+    if not dates:
+        return True
+    # Если самая ранняя дата в БД новее 2008 года — запускаем полную загрузку с 1992 года
+    return min(dates) > "2008-01-01"
+
 
 
 def collect_source(name: str, start: date, end: date, years: list[int]) -> dict[str, Any]:
@@ -400,7 +428,7 @@ def main() -> int:
     old = load_database()
     today = iso_today()
     end = today + timedelta(days=7)
-    years = list(range(2014, end.year + 1))
+    years = list(range(CALENDAR_START_YEAR, end.year + 1))
     sources = dict(old.get("sources") or {})
     any_content_change = False
     status_change = False
