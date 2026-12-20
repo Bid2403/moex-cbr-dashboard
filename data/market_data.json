@@ -9,7 +9,7 @@
     "moex": {
       "status": "error",
       "last_success": null,
-      "error": "Не удалось получить https://moex.com/iss/history/engines/stock/markets/shares/boards/TQBR/securities/SBER.json: Ответ содержит страницу ошибки прокси: <!doctype html><html itemscope=\"\" itemtype=\"http://schema.org/WebPage\" lang=\"en\"",
+      "error": "Expecting value: line 1 column 1 (char 0)",
       "data": {
         "stocks": {
           "SBER": [],
@@ -21,9 +21,9 @@
       }
     },
     "cbr": {
-      "status": "warning",
+      "status": "error",
       "last_success": "2026-12-20T16:23:35+03:00",
-      "error": "Один или несколько подисточников ЦБ недоступны; прежняя история сохранена",
+      "error": "Все подисточники ЦБ РФ завершились ошибкой",
       "data": {
         "currencies": {
           "USD": [
@@ -2983,7 +2983,7 @@
     "calendar": {
       "status": "error",
       "last_success": "2026-12-20T16:23:36+03:00",
-      "error": "Не удалось получить https://isdayoff.ru: Ответ содержит страницу ошибки прокси: <!doctype html><html itemscope=\"\" itemtype=\"http://schema.org/WebPage\" lang=\"en\"",
+      "error": "Неожиданный формат календаря isdayoff.ru за 2026: <!doctype html><html lang=en itemscope i",
       "data": {
         "years": {
           "2026": [
