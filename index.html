@@ -129,16 +129,17 @@ data/market_data.json используется клиентом в режиме 
         <div class="sec-progress" id="moexProg"><div class="sec-progress-bar"></div></div>
         <div class="collapsible-body">
           <div class="collapsible-inner">
-            <div class="table-wrap">
-              <table>
+            <div class="floating-thead-bar" id="moexFloatingHead"></div>
+            <div class="table-wrap" id="moexTableWrap">
+              <table class="raw-table" id="moexTable">
                 <thead>
                   <tr>
-                    <th data-action-click="toggleSortMoex(document.getElementById('sortMoexBtn'))">Дата ↕</th>
-                    <th>SBER<span class="th-sub">Сбербанк</span></th>
-                    <th>AFLT<span class="th-sub">Аэрофлот</span></th>
-                    <th>DOMRF<span class="th-sub">ДОМ.РФ</span></th>
-                    <th>VTBR<span class="th-sub">ВТБ</span></th>
-                    <th>RUSFARCN1W<span class="th-sub">Юань 1 нед.</span></th>
+                    <th class="th-date-col" data-action-click="toggleSortMoex(document.getElementById('sortMoexBtn'))">Дата ↕<span class="th-sub">нажмите для сортировки</span></th>
+                    <th>SBER<span class="th-sub">Сбербанк, ₽</span></th>
+                    <th>AFLT<span class="th-sub">Аэрофлот, ₽</span></th>
+                    <th>DOMRF<span class="th-sub">ДОМ.РФ, ₽</span></th>
+                    <th>VTBR<span class="th-sub">ВТБ, ₽</span></th>
+                    <th>RUSFARCN1W<span class="th-sub">Юань 1 нед., %</span></th>
                   </tr>
                 </thead>
                 <tbody id="moexBody">
@@ -166,19 +167,20 @@ data/market_data.json используется клиентом в режиме 
         <div class="sec-progress" id="cbrProg"><div class="sec-progress-bar"></div></div>
          <div class="collapsible-body">
           <div class="collapsible-inner">
-            <div class="table-wrap">
-              <table>
+            <div class="floating-thead-bar" id="cbrFloatingHead"></div>
+            <div class="table-wrap" id="cbrTableWrap">
+              <table class="raw-table" id="cbrTable">
                 <thead>
                   <tr>
-                    <th data-action-click="toggleSortCbr(document.getElementById('sortCbrBtn'))">Дата ↕</th>
+                    <th class="th-date-col" data-action-click="toggleSortCbr(document.getElementById('sortCbrBtn'))">Дата ↕<span class="th-sub">нажмите для сортировки</span></th>
                     <th>Ключ. ставка<span class="th-sub">ЦБ РФ, %</span></th>
                     <th>RUONIA<span class="th-sub">ЦБ РФ, %</span></th>
-                    <th>Доллар США<span class="th-sub">USD-840</span></th>
-                    <th>Евро<span class="th-sub">EUR-978</span></th>
-                    <th>Фунт стерл.<span class="th-sub">GBP-826</span></th>
-                    <th>Кит. юань<span class="th-sub">CNY-156</span></th>
-                    <th>Япон. иена<span class="th-sub">JPY-392</span></th>
-                    <th>Золото<span class="th-sub">AU-A98</span></th>
+                    <th>Доллар США<span class="th-sub">USD-840, ₽</span></th>
+                    <th>Евро<span class="th-sub">EUR-978, ₽</span></th>
+                    <th>Фунт стерл.<span class="th-sub">GBP-826, ₽</span></th>
+                    <th>Кит. юань<span class="th-sub">CNY-156, ₽</span></th>
+                    <th>Япон. иена<span class="th-sub">JPY-392, ₽</span></th>
+                    <th>Золото<span class="th-sub">AU-A98, ₽/г</span></th>
                   </tr>
                 </thead>
                 <tbody id="cbrBody">
