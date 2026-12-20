@@ -47,20 +47,29 @@
 
     /* 2. Шапка, навигация, кнопки и вкладки. */
        .sticky-shell {
-      position: sticky; top: 8px; z-index: 100;
+      position: sticky; top: 8px; z-index: 110;
+      background: transparent;
+      box-shadow: none;
+      margin-bottom: 0; overflow: visible;
+    }
+    .sticky-shell::before {
+      content: "";
+      position: absolute;
+      top: -12px; left: -12px; right: -12px; bottom: 0;
       background: var(--bg);
-      box-shadow: 0 -10px 0 10px var(--bg);
-      margin-bottom: 6px; overflow: visible;
+      z-index: -1;
+      pointer-events: none;
     }
 
     .header-top {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; padding: 11px 22px; position: relative;
+      gap: 12px; padding: 11px 22px; position: relative; z-index: 2;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius-card);
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      box-shadow: none;
     }
+
 
     .section-card {
       background: var(--card); padding: 18px 22px; border-radius: var(--radius-card);
@@ -320,22 +329,20 @@
     }
 
 
-    /* Вкладки — липкая панель навигации с мягким матовым фоном, перекрывающим уезжающий контент */
+    /* Вкладки — липкая панель навигации строго в цвет фона страницы (под верхней карточкой) */
     .header-tabs {
-      position: sticky; top: var(--tabs-top, 82px); z-index: 105;
+      position: sticky; top: var(--tabs-top, 76px); z-index: 105;
       display: flex; flex-wrap: wrap; gap: 8px; width: 100%;
-      padding: 8px 4px 10px 4px;
-      margin-bottom: 4px;
-      background: rgba(238, 242, 246, 0.88);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-    html[data-theme="dark"] .header-tabs {
-      background: rgba(11, 17, 32, 0.88);
+      padding: 14px 4px 10px 4px;
+      margin-top: -6px;
+      margin-bottom: 2px;
+      background: var(--bg);
+      box-shadow: none;
     }
     .header-tabs .tab-btn {
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
     }
+
 	.tab-btn {
 	  position: relative;
 	  background: var(--card); color: var(--muted);
@@ -356,7 +363,7 @@
     .tab-panel.active { display: block; }
 
         .raw-sticky-head {
-      position: sticky; top: calc(var(--sticky-top) + 6px); z-index: 80;
+      position: sticky; top: calc(var(--sticky-top) - 2px); z-index: 80;
       background: var(--card); margin: -18px -22px 10px -22px;
       padding: 12px 22px; border-bottom: 1px solid var(--border);
       border-radius: 20px 20px 0 0;
@@ -490,7 +497,7 @@
     }
     #tab-summary > .section-card.summary > .sec-head {
       position: sticky;
-      top: var(--sticky-top);
+      top: calc(var(--sticky-top) - 2px);
       z-index: 82;
       background: var(--card);
       margin: -11px -18px 8px -18px;
@@ -501,7 +508,7 @@
 
     .section-card.collapsible:not(.collapsed) > .sec-head {
       position: sticky;
-      top: var(--sticky-top);
+      top: calc(var(--sticky-top) - 2px);
       z-index: 84;
       background: var(--card);
       margin: -18px -22px 10px -22px;
@@ -509,6 +516,7 @@
       border-radius: 20px 20px 0 0;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
+
     /* Плавающие заголовки для таблиц MOEX и ЦБ РФ используют общий стиль .floating-thead-bar */
 
     .accordion-chevron {
@@ -978,19 +986,15 @@
         box-shadow: none;
         padding-top: 6px; margin-bottom: 4px;
       }
+      .sticky-shell::before { display: none; }
       .header-top { flex-direction: column; align-items: stretch; gap: 7px; padding: 9px 11px; border-radius: 16px; }
       .header-top h1 { font-size: 0.96rem; }
       .header-top p.sub { font-size: 0.72rem; }
-      .header-tabs {
+       .header-tabs {
         position: sticky; top: 0; z-index: 105;
-        padding: 8px 0; gap: 6px; margin-bottom: 6px;
-        background: rgba(238, 242, 246, 0.92);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        padding: 8px 0; gap: 6px; margin-top: 0; margin-bottom: 4px;
+        background: var(--bg);
         box-shadow: none;
-      }
-      html[data-theme="dark"] .header-tabs {
-        background: rgba(11, 17, 32, 0.92);
       }
       .header-tabs .tab-btn { flex: 1; justify-content: center; text-align: center; padding: 6px 8px; font-size: 0.79rem; }
 
