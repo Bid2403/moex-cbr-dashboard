@@ -49,8 +49,8 @@
        .sticky-shell {
       position: sticky; top: 8px; z-index: 100;
       background: var(--bg);
-      box-shadow: 0 -10px 0 10px var(--bg), 0 10px 0 -2px var(--bg);
-      margin-bottom: 14px; overflow: visible;
+      box-shadow: 0 -10px 0 10px var(--bg);
+      margin-bottom: 6px; overflow: visible;
     }
 
     .header-top {
@@ -320,12 +320,14 @@
     }
 
 
-    /* Вкладки — нижние полуовальные язычки, прижатые к шапке */
+    /* Вкладки — липкая панель навигации под шапкой (на ПК) и у самого верха (на мобильном) */
     .header-tabs {
+      position: sticky; top: var(--tabs-top, 82px); z-index: 105;
       display: flex; flex-wrap: wrap; gap: 8px; width: 100%;
-      padding: 8px 4px 2px 4px;
-      margin-top: 0;
+      padding: 8px 4px 10px 4px;
+      margin-bottom: 6px;
       background: var(--bg);
+      box-shadow: 0 -6px 0 4px var(--bg);
     }
 	.tab-btn {
 	  position: relative;
@@ -957,20 +959,21 @@
       .container { padding: 0 8px 12px 8px; }
       .section-card { padding: 12px; border-radius: 18px; margin-bottom: 12px; }
 
-       /* На мобильных прокручиваем шапку вместе со страницей, закрепляем только полосу вкладок */
+       /* На мобильных верхняя карточка уезжает плавно, а вкладки жёстко прилипают к верху экрана */
       .sticky-shell {
         position: static;
         background: var(--bg);
         box-shadow: none;
-        padding-top: 6px; margin-bottom: 10px;
+        padding-top: 6px; margin-bottom: 4px;
       }
       .header-top { flex-direction: column; align-items: stretch; gap: 7px; padding: 9px 11px; border-radius: 16px; }
       .header-top h1 { font-size: 0.96rem; }
       .header-top p.sub { font-size: 0.72rem; }
       .header-tabs {
-        position: sticky; top: 0; z-index: 100;
-        padding: 6px 0 6px 0; gap: 6px; background: var(--bg);
-        box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.14);
+        position: sticky; top: 0; z-index: 105;
+        padding: 8px 0 8px 0; gap: 6px; margin-bottom: 8px;
+        background: var(--bg);
+        box-shadow: 0 -8px 0 8px var(--bg), 0 6px 14px -6px rgba(15, 23, 42, 0.14);
       }
       .header-tabs .tab-btn { flex: 1; justify-content: center; text-align: center; padding: 6px 8px; font-size: 0.79rem; }
 
