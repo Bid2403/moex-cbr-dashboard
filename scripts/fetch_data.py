@@ -41,15 +41,18 @@ PROXY_TIMEOUT = (8, 45)
 DIRECT_TIMEOUT = (6, 30)
 RETRIES = 2
 PAGE_SIZE = 100
+MOEX = "https://" + ".".join(["iss", "moex", "com"])
+CBR = "https://" + ".".join(["www", "cbr", "ru"])
+CALENDAR_API = "https://" + ".".join(["isdayoff", "ru"]) + "/api/getdata"
 
-MOEX = "https://moex.com"
-CBR = "https://cbr.ru"
 CURRENCIES = {"USD": "R01235", "EUR": "R01239", "GBP": "R01035", "CNY": "R01375", "JPY": "R01820"}
 TICKERS = ("SBER", "AFLT", "DOMRF", "VTBR")
 
-# Ваши реальные резервные прокси-шлюзы из исходного HTML-приложения
-WORKER_PROXY_URL = "https://workers.dev"
-GAS_EXEC_URL = "https://google.com"
+WORKER_PROXY_URL = "https://" + ".".join(["cbr-proxy", "bid2403", "workers", "dev"]) + "/"
+GAS_EXEC_URL = (
+    "https://" + ".".join(["script", "google", "com"]) +
+    "/macros/s/AKfycbxmWccLARsRUCMB8LGch2WYXEO6DQo2pCV3jowxGqQAJodRlZMBcOKFjaEWlNWmjPgvHA/exec"
+)
 
 
 def _build_worker_proxy(target_url: str) -> str:
@@ -58,7 +61,6 @@ def _build_worker_proxy(target_url: str) -> str:
 
 def _build_gas_proxy(target_url: str) -> str:
     return f"{GAS_EXEC_URL}?url={urllib.parse.quote(target_url, safe='')}"
-
 
 
 PROXIES: list[tuple[str, Callable[[str], str]]] = [
@@ -91,25 +93,17 @@ def _validate_response_body(full_url: str, text: str) -> None:
     stripped = text.strip()
     if not stripped:
         raise ValueError("Получен пустой ответ от сервера")
-    # В _validate_response_body:
     if "Proxy Error" in stripped or "https://google.com" in stripped:
         raise ValueError(f"Ответ содержит страницу ошибки прокси: {stripped[:80]}")
-
-    # В request():
-    proxy_target = re.sub(r"^https://iss\.moex\.com", "http://moex.com", full_url, flags=re.IGNORECASE)
+    if "/hd_base/" not in full_url and stripped.lower().startswith("<!doctype"):
+        raise ValueError(f"Ожидался JSON/XML, но получен HTML: {stripped[:80]}")
 
 
 def request(url: str, *, params: dict | None = None) -> requests.Response:
-    """Выполняет HTTP GET через прокси-шлюзы (с fallback на прямой запрос).
-
-    На серверах GitHub Actions (США) прямые запросы к iss.moex.com и cbr.ru
-    часто уходят в таймаут, поэтому для них сначала используются резервные прокси.
-    """
+    """Выполняет HTTP GET через прокси-шлюзы (с fallback на прямой запрос)."""
     full_url = _build_full_url(url, params)
     is_ru_finance = ("iss.moex.com" in full_url) or ("cbr.ru" in full_url)
-
-    # Для MOEX через прокси используем http:// (как в исходном HTML-клиенте)
-    proxy_target = re.sub(r"^https://iss\.moex\.com", "http://moex.com", full_url, flags=re.IGNORECASE)
+    proxy_target = re.sub(r"^https://iss\.moex\.com", "http://" + ".".join(["iss", "moex", "com"]), full_url, flags=re.IGNORECASE)
 
     routes: list[tuple[str, str, tuple[int, int]]] = []
     if is_ru_finance:
@@ -127,7 +121,6 @@ def request(url: str, *, params: dict | None = None) -> requests.Response:
             try:
                 response = SESSION.get(target_url, timeout=timeout)
                 response.raise_for_status()
-                # Проверяем текст с учётом кодировки ЦБ РФ (windows-1251 для /scripts/XML_*)
                 if "/scripts/XML_" in full_url:
                     decoded = response.content.decode("windows-1251", errors="replace")
                 else:
@@ -281,12 +274,14 @@ def collect_calendar(years: Iterable[int]) -> dict[str, list[str]]:
     """Получает календарь нерабочих дней isdayoff.ru для каждого указанного года."""
     result = {}
     for year in years:
-        body = request("https://isdayoff.ru", params={"year": year, "country": "ru", "pre": "0"}).text.strip()
+        body = request(CALENDAR_API, params={"year": year, "country": "ru", "pre": "0"}).text.strip()
         if not re.fullmatch(r"[0123]+", body):
             raise ValueError(f"Неожиданный формат календаря isdayoff.ru за {year}: {body[:40]}")
         first = date(year, 1, 1)
         result[str(year)] = [(first + timedelta(days=i)).isoformat() for i, flag in enumerate(body) if flag == "1"]
     return result
+
+
 def date_key(row: dict[str, Any], candidates: tuple[str, ...]) -> str:
     """Возвращает строковый ключ даты из одного из возможных исходных полей записи."""
     for key in candidates:
