@@ -845,20 +845,14 @@ showActionToast("Настройки сброшены по умолчанию");
       if (header) {
         if (y > 4) header.classList.add("scrolled");
         else header.classList.remove("scrolled");
-
-        const isMobile = window.innerWidth <= 700;
-        const wasCompact = header.classList.contains("mobile-compact");
-        const shouldCompact = isMobile && y > 60;
-        if (shouldCompact !== wasCompact) {
-          header.classList.toggle("mobile-compact", shouldCompact);
-          syncStickyTop();
-        }
+        header.classList.remove("mobile-compact");
       }
       if (topBtn) {
         if (y > 240) topBtn.classList.add("visible");
         else topBtn.classList.remove("visible");
       }
     });
+
 
     /** Функция scrollToTop: выполняет соответствующий этап клиентского дашборда.
 
@@ -880,8 +874,11 @@ showActionToast("Настройки сброшены по умолчанию");
 
     function syncStickyTop() {
       const header = document.getElementById("appHeader");
+      const tabsEl = header ? header.querySelector(".header-tabs") : null;
       const isMobile = window.innerWidth <= 700;
-      const topH = header ? (isMobile ? header.offsetHeight : header.offsetHeight + 8) : 116;
+      const topH = isMobile
+        ? (tabsEl ? tabsEl.offsetHeight : 44)
+        : (header ? header.offsetHeight + 8 : 116);
       document.documentElement.style.setProperty("--sticky-top", topH + "px");
 
       const openSecHead = document.querySelector("#tab-summary .section-card.collapsible:not(.collapsed) > .sec-head");
