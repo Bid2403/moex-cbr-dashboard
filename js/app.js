@@ -876,7 +876,7 @@ showActionToast("Настройки сброшены по умолчанию");
       const header = document.getElementById("appHeader");
       const tabsEl = document.getElementById("appTabs") || document.querySelector(".header-tabs");
       const isMobile = window.innerWidth <= 700;
-      const headerBottom = header ? (header.offsetHeight + 12) : 78;
+      const headerBottom = header ? (header.offsetHeight + 8) : 74;
       document.documentElement.style.setProperty("--tabs-top", (isMobile ? 0 : headerBottom) + "px");
 
       const tabsH = tabsEl ? tabsEl.offsetHeight : 46;
