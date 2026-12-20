@@ -152,6 +152,14 @@ def parse_xml_records(xml_text: str, record_tag: str = "Record") -> list[dict[st
     return result
 
 
+def _parse_moex_json(raw_text: str) -> dict[str, Any]:
+    """Безопасно разбирает JSON от MOEX ISS, заменяя невалидные NaN/Infinity на null."""
+    cleaned = re.sub(r"\b(?:NaN|-?Infinity)\b", "null", raw_text)
+    obj = json.loads(cleaned)
+    if not isinstance(obj, dict) or "history" not in obj:
+        raise ValueError("Ответ MOEX не содержит блок history")
+    return obj
+
 def moex_history(path: str, start: date, end: date, *, board: str | None = None) -> list[dict[str, Any]]:
     """Загружает все страницы MOEX ISS history и возвращает полные торговые строки."""
     rows: list[dict[str, Any]] = []
@@ -163,7 +171,20 @@ def moex_history(path: str, start: date, end: date, *, board: str | None = None)
         }
         if board:
             params["boardid"] = board
-        payload = request(f"{MOEX}{path}", params=params).json()
+        payload = None
+        last_json_err: Exception | None = None
+        for json_attempt in range(1, 4):
+            try:
+                raw_text = request(f"{MOEX}{path}", params=params).text
+                payload = _parse_moex_json(raw_text)
+                break
+            except Exception as exc:
+                last_json_err = exc
+                LOG.warning("Битый JSON MOEX %s (offset=%s, попытка %s/3): %s", path, offset, json_attempt, exc)
+                time.sleep(json_attempt * 1.5)
+        if payload is None:
+            raise RuntimeError(f"Не удалось разобрать JSON {path} (offset={offset}): {last_json_err}")
+
         block = payload.get("history", {})
         columns = block.get("columns", [])
         data = block.get("data", [])
@@ -173,6 +194,7 @@ def moex_history(path: str, start: date, end: date, *, board: str | None = None)
             break
         offset += PAGE_SIZE
     return rows
+
 
 
 def collect_moex(start: date, end: date) -> dict[str, Any]:
