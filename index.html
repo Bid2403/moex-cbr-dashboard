@@ -73,11 +73,12 @@ data/market_data.json используется клиентом в режиме 
         <div class="top-progress-track"><div class="top-progress" id="topProgress"></div></div>
       </div>
 
-      <nav class="header-tabs">
-        <button class="tab-btn active" id="tabBtn-summary" data-action-click="switchTab('summary')">1. Итоговая статистика</button>
-        <button class="tab-btn" id="tabBtn-raw" data-action-click="switchTab('raw')">2. Полученные данные</button>
-      </nav>
     </div>
+
+    <nav class="header-tabs" id="appTabs">
+      <button class="tab-btn active" id="tabBtn-summary" data-action-click="switchTab('summary')">1. Итоговая статистика</button>
+      <button class="tab-btn" id="tabBtn-raw" data-action-click="switchTab('raw')">2. Полученные данные</button>
+    </nav>
     <!-- Вкладка 1: итоговая статистика, карточки и таблицы MOEX / ЦБ РФ -->
     <div id="tab-summary" class="tab-panel active">
       <section class="section-card summary">
