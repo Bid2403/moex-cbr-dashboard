@@ -140,16 +140,27 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
     }
-    .date-range-text {
-      font-size: 0.83rem; font-weight: 600; color: var(--text);
+    .date-range-text,
+    .date-range-input {
+      font-family: inherit; font-size: 0.83rem; font-weight: 600; color: var(--text);
       font-variant-numeric: tabular-nums; white-space: nowrap;
+      border: none; background: transparent; outline: none !important;
+      width: 174px; text-align: center;
+    }
+    .date-range-input.summary-date-input {
+      width: 82px; text-align: center;
+    }
+    .date-range-input:focus {
+      color: var(--primary);
     }
 	.cal-trigger-icon {
 	  display: inline-flex; align-items: center; justify-content: center;
 	  color: var(--muted); width: 24px; height: 24px; border-radius: 50%;
-	  background: var(--card-alt);
+	  background: var(--card-alt); cursor: pointer; flex-shrink: 0;
+	  transition: background-color 0.15s, color 0.15s;
 	}
-    .date-range-box:hover .cal-trigger-icon { color: var(--primary); }
+    .date-range-box:hover .cal-trigger-icon,
+    .cal-trigger-icon:hover { color: var(--primary); background: var(--row-today); }
 
     /* Всплывающий двухпанельный календарь в стиле ЦБ РФ */
     .cbr-cal-popover {
@@ -220,14 +231,16 @@
 	  background: var(--card-alt); padding: 3px 6px; border-radius: 9999px; border: 1px solid var(--border);
 	}
 	.summary-date-box {
-	  position: relative; height: 30px; padding: 2px 6px 2px 12px; gap: 6px;
+	  position: relative; height: 30px; padding: 2px 6px 2px 12px; gap: 5px;
 	}
 	.sum-date-label-text {
 	  font-size: 0.8rem; font-weight: 600; color: var(--muted);
 	}
-	.summary-date-native {
-	  position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%;
-	  cursor: pointer; border: none;
+	.summary-cal-popover {
+	  width: 286px; padding: 12px 14px; right: 0;
+	}
+	.cbr-cal-day.disabled-day {
+	  opacity: 0.25; cursor: not-allowed !important; pointer-events: none;
 	}
 	input[type="date"] {
 	  padding: 4px 11px; border: 1px solid var(--border-strong); border-radius: 9999px;
