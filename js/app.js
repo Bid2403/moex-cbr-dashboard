@@ -3609,40 +3609,80 @@ function dbFindField(row, pattern) {
   return key ? row[key] : null;
 }
 
-/** Возвращает исходные строки MOEX из версии JSON-базы. */
-function dbMoexRows(db) {
+/** Строит полный календарный ряд MOEX с переносом цен на выходные/праздники (1-в-1 как loadMoex). */
+function dbMoexRows(db, from, to) {
   const branch = db.sources?.moex?.data || {};
-  const out = [];
+  const stockMap = new Map();
+  const indexMap = new Map();
+
   for (const [ticker, rows] of Object.entries(branch.stocks || {})) {
     for (const raw of rows || []) {
       const dt = raw.TRADEDATE;
       if (!dt) continue;
       const price = dbNumber(raw.WAPRICE ?? raw.CLOSE);
-      const row = out.find(x => x.date === dt) || { date: dt };
-      if (price !== null) row[ticker] = price;
-      if (!out.includes(row)) out.push(row);
-      if (rawStore[ticker]) rawStore[ticker].byDate.set(dt, {
-        tradeDate: dt, effectiveDate: dt, rawVal: price, fields: { ...raw }
-      });
+      if (!stockMap.has(dt)) stockMap.set(dt, {});
+      if (price !== null) stockMap.get(dt)[ticker] = price;
+      if (rawStore[ticker]) {
+        rawStore[ticker].byDate.set(dt, {
+          tradeDate: dt, effectiveDate: dt, rawVal: price, fields: { ...raw }
+        });
+      }
     }
   }
+
   for (const raw of branch.rusfarcn1w || []) {
     const tradeDate = raw.TRADEDATE;
     if (!tradeDate) continue;
-    // Оригинальное правило: RUSFARCN1W становится действующим на следующий
-    // календарный день после TRADEDATE (не следующий рабочий день).
-    const effectiveDate = shiftIsoDays(tradeDate, 1);
     const value = dbNumber(raw.CLOSE ?? raw.WAPRICE);
-    const row = out.find(x => x.date === effectiveDate) || { date: effectiveDate };
-    if (value !== null) row.RUSFARCN1W = value;
-    if (!out.includes(row)) out.push(row);
-    rawStore.RUSFARCN1W.byDate.set(effectiveDate, {
-      tradeDate, effectiveDate, rawVal: value, fields: { ...raw }
+    if (!indexMap.has(tradeDate)) indexMap.set(tradeDate, {});
+    if (value !== null) indexMap.get(tradeDate).RUSFARCN1W = value;
+    rawStore.RUSFARCN1W.byDate.set(tradeDate, {
+      tradeDate, effectiveDate: shiftIsoDays(tradeDate, 1), rawVal: value, fields: { ...raw }
     });
   }
-  out.sort((a,b) => a.date.localeCompare(b.date));
-  return out;
+
+  const maxStockTradeDt = Array.from(stockMap.keys()).sort().at(-1) || null;
+  const maxIndexEffDt = Array.from(indexMap.keys()).map(dt => shiftIsoDays(dt, 1)).sort().at(-1) || null;
+  const queryTo = to > getTodayIso() ? getTodayIso() : to;
+  const latestKnownDt = [maxStockTradeDt, maxIndexEffDt].filter(Boolean).sort().at(-1) || queryTo;
+  const tableEndDt = latestKnownDt > to ? to : latestKnownDt;
+
+  const safeFrom = shiftIsoDays(from, -14);
+  if (safeFrom > tableEndDt) return [];
+
+  const allDays = buildCalendarRange(safeFrom, tableEndDt);
+  const lastKnown = { SBER: null, AFLT: null, DOMRF: null, VTBR: null, RUSFARCN1W: null };
+  const series = [];
+
+  for (const dt of allDays) {
+    const sameDayStocks = stockMap.get(dt);
+    if (sameDayStocks) {
+      for (const { sec } of TICKERS) {
+        if (sameDayStocks[sec] != null) lastKnown[sec] = sameDayStocks[sec];
+      }
+    }
+    const prevDayIndex = indexMap.get(shiftIsoDays(dt, -1));
+    if (prevDayIndex && prevDayIndex.RUSFARCN1W != null) {
+      lastKnown.RUSFARCN1W = prevDayIndex.RUSFARCN1W;
+    }
+
+    if (dt >= from && dt <= tableEndDt) {
+      const allowStocks = !maxStockTradeDt || dt <= maxStockTradeDt;
+      const allowIndex = !maxIndexEffDt || dt <= maxIndexEffDt;
+      series.push({
+        date: dt,
+        isOffDay: isRuHolidayOrWeekend(dt),
+        SBER: allowStocks ? lastKnown.SBER : null,
+        AFLT: allowStocks ? lastKnown.AFLT : null,
+        DOMRF: allowStocks ? lastKnown.DOMRF : null,
+        VTBR: allowStocks ? lastKnown.VTBR : null,
+        RUSFARCN1W: allowIndex ? lastKnown.RUSFARCN1W : null
+      });
+    }
+  }
+  return series;
 }
+
 
 /** Заполняет rawStore из оригинальных записей CBR; структура полей API не переименовывается. */
 function dbSetRaw(indicator, date, value, fields, effectiveDate = date) {
@@ -3701,8 +3741,8 @@ function dbCbrRows(db, from, to) {
 
   const ruoniaList = [];
   for (const raw of ruonia || []) {
-    const tradeDate = dbDateIso(raw.ruoniaDate || raw.Date || raw.date || raw.D0 || dbFindField(raw, /дата|date/i));
-    const pubDate = dbDateIso(raw.ruoniaPubDate || raw.DateUpdate || raw.DatePub || dbFindField(raw, /публик|обновлен|pub/i));
+    const tradeDate = dbDateIso(raw.ruoniaDate || raw.Date || raw.date || raw.D0 || dbFindField(raw, /дата ставки|дата|date/i));
+    const pubDate = dbDateIso(dbFindField(raw, /публик|обновлен|pub/i) || raw.DateUpdate || raw.DatePub || raw.ruoniaPubDate);
     const rate = dbNumber(raw.ruoniaRate ?? raw.Rate ?? raw.rate ?? raw.ruo ?? dbFindField(raw, /ставк|rate|ruonia/i));
     if (!tradeDate || rate === null) continue;
     ruoniaList.push({ tradeDate, pubDate, rate, raw });
@@ -3794,18 +3834,19 @@ async function loadAllFromDatabase(triggerBtn) {
     }
     Object.keys(rawStore).forEach(k => { rawStore[k].byDate.clear(); rawStore[k].source = "GitHub JSON"; });
     const from = period.from, to = period.to;
-    const allMoex = dbMoexRows(db);
-    moexRows = allMoex.filter(r => r.date >= from && r.date <= to);
     cbrRows = dbCbrRows(db, from, to);
-    lastMoexTradeDate = allMoex.length ? allMoex[allMoex.length - 1].date : null;
+    moexRows = dbMoexRows(db, from, to);
+    const lastFilledMoex = findLastPublishedItem(moexRows, "SBER") || findLastPublishedItem(moexRows, "RUSFARCN1W");
+    lastMoexTradeDate = lastFilledMoex ? lastFilledMoex.date : null;
+    const lastFilledCbr = cbrRows.length ? cbrRows[cbrRows.length - 1].date : null;
     renderMoex();
     renderCbr();
     renderLastDealSummary(true);
     if (document.getElementById("tab-raw").classList.contains("active")) renderRawTab();
     const updated = meta.updated_at || db.updated_at || "время не указано";
     document.getElementById("subtitle").textContent = `Из БД • обновлено ${updated} (МСК)`;
-    setBadge("moexBadge", "ok", "GitHub JSON");
-    setBadge("cbrBadge", "ok", "GitHub JSON");
+    setBadge("moexBadge", "ok", lastMoexTradeDate ? ("По " + fmtRuDate(lastMoexTradeDate)) : "GitHub JSON");
+    setBadge("cbrBadge", "ok", lastFilledCbr ? ("По " + fmtRuDate(lastFilledCbr)) : "GitHub JSON");
     setBtnState(triggerBtn, "done", "✓ Загружено из БД");
     setFaviconState("done");
     addNetLog("ok", "DB", `Загружена JSON-база; обновлено: ${updated}`);
